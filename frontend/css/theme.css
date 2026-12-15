@@ -1,0 +1,191 @@
+/* ==========================================================================
+   TrailBite Design System — "Warm Bengaluru Broadsheet" (Jamun & Jaggery)
+   Single Source of Truth (frontend/css/theme.css).
+   Zero hard-coded colours outside this file. Contrast verified >= 4.5:1.
+   ========================================================================== */
+
+:root {
+  /* Two Expressive Google Fonts (Fraunces Display + Plus Jakarta Sans UI) */
+  --font-serif: "Fraunces", Georgia, serif;
+  --font-condensed: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  /* 8px Spacing Grid */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 40px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Radii */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+
+  /* Purposeful Motion (transform & opacity / token transitions 150-250ms) */
+  --dur-fast: 150ms;
+  --dur-base: 200ms;
+  --dur-slow: 250ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Jamun & Jaggery Palette Constants */
+  --color-white: #ffffff;
+  --color-jamun-base: #2a1220;
+  --color-jamun-deep: #170a12;
+  --color-ivory: #fdf4ea;
+  --color-cream: #ffefd9;
+  --color-primary: #b62a46;          /* 6.16:1 with #FFFFFF (primary action CTA) */
+  --color-primary-hover: #c93553;
+  --color-primary-pressed: #9a223a;
+  --color-accent: #e7a94b;           /* Jaggery Gold (badges, stars, focus rings, route) */
+  --brand-mark-dark: #e0506a;
+  --fresh-text-light: #3a6b29;
+  --fresh-text-dark: #9cc27a;
+
+  /* Aliases preserved for test and legacy component token compatibility */
+  --color-ember: var(--color-primary);
+  --color-ember-hover: var(--color-primary-hover);
+  --color-ember-pressed: var(--color-primary-pressed);
+  --color-saffron: var(--color-accent);
+  --color-charcoal: var(--color-jamun-base);
+  --color-deep: var(--color-jamun-deep);
+  --color-hero-cream: var(--color-cream);
+  --color-hero-ink: var(--color-jamun-base);
+
+  /* Palette C Warm Film Food Photo Grading */
+  --photo-grade: sepia(0.10) saturate(1.04) contrast(1.07) brightness(0.96);
+
+  /* Subtle 3% Organic Paper Grain & Faint Dotted-Trail Texture (zero glow blobs) */
+  --noise-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  --route-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160' fill='none'%3E%3Cpath d='M-10 132 Q 48 88, 92 108 T 174 44' stroke='%23E7A94B' stroke-width='1.5' stroke-dasharray='4 8' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+/* ===================================================
+   DARK MODE — ALWAYS JAMUN (#2A1220)
+   =================================================== */
+:root,
+html,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-page: #2a1220;
+  --bg-deep: #170a12;
+  --bg-surface: #3a1b2e;
+  --bg-raised: #4a243b;
+  --bg-card-glass: rgba(58, 27, 46, 0.90);
+
+  --text-main: #ffefd9;              /* 15.43:1 on #2A1220, 13.52:1 on #3A1B2E */
+  --text-muted: #dbbfcf;             /* 8.99:1 on #3A1B2E */
+  --text-on-ember: #ffffff;          /* 6.16:1 on #B62A46 */
+  --text-on-saffron: #170a12;        /* 9.35:1 on #E7A94B */
+
+  --link-text: #ea7389;              /* 5.31:1 on #3A1B2E */
+  --ember-text: var(--link-text);
+  --saffron-text: #e7a94b;           /* 7.39:1 on #3A1B2E */
+  --fresh-text: #9cc27a;             /* 7.57:1 on #3A1B2E */
+  --success-text: var(--fresh-text);
+  --error-text: #ff949e;             /* High contrast crisp berry error */
+  --warning-text: #e7a94b;
+
+  /* Standard Veg & Non-Veg indicators tuned to remain crisp on dark plum */
+  --veg-symbol: #52c478;
+  --nonveg-symbol: #f26b5e;
+
+  --border-hairline: rgba(255, 239, 217, 0.12);
+  --border-strong: rgba(255, 239, 217, 0.24);
+
+  --btn-gradient: linear-gradient(135deg, #b62a46 0%, #c93553 100%);
+  --btn-gradient-hover: linear-gradient(135deg, #c93553 0%, #9a223a 100%);
+  --btn-pressed-bg: #9a223a;
+  --btn-shadow-hover: 0 10px 24px rgba(182, 42, 70, 0.36);
+
+  --focus-ring: rgba(231, 169, 75, 0.34);
+  --focus-glow: 0 0 0 3px rgba(231, 169, 75, 0.34);
+  --card-shadow: 0 16px 36px rgba(10, 4, 8, 0.48);
+
+  --noise-opacity: 0.03;
+  --route-opacity: 0.08;
+  --blob-ember: transparent;
+  --blob-saffron: transparent;
+
+  --banner-error-bg: rgba(255, 148, 158, 0.14);
+  --banner-success-bg: rgba(156, 194, 122, 0.15);
+  --banner-warning-bg: rgba(231, 169, 75, 0.14);
+  --ripple-color: rgba(255, 255, 255, 0.28);
+  --spinner-track: rgba(255, 255, 255, 0.32);
+  --scrim-overlay: rgba(15, 6, 11, 0.62);
+  --scrim-soft: rgba(23, 10, 18, 0.55);
+  --visual-shadow: rgba(0, 0, 0, 0.45);
+  --skeleton-base: #421f34;
+  --skeleton-sheen: #522942;
+
+  --layered-bg: linear-gradient(170deg, #170a12 0%, #2a1220 48%, #220e1a 100%);
+  --hero-gradient: linear-gradient(170deg, #170a12 0%, #2a1220 62%, #3a1b2e 100%);
+  --pill-glass: rgba(34, 15, 26, 0.88);
+  --band-contrast-bg: #170a12;
+  --band-contrast-text: #ffefd9;
+  --band-contrast-muted: #dbbfcf;
+  --band-contrast-border: rgba(255, 239, 217, 0.14);
+  --band-contrast-accent: #e7a94b;
+
+  /* Semantic Shared Component Token Bridges */
+  --bg-primary: var(--bg-page);
+  --bg-elevated: var(--bg-surface);
+  --bg-subtle: var(--bg-raised);
+  --text-primary: var(--text-main);
+  --text-secondary: var(--text-muted);
+  --accent-saffron: var(--saffron-text);
+  --accent-ember-btn: var(--color-primary);
+  --accent-ember-text: var(--link-text);
+  --accent-herb: var(--fresh-text);
+  --accent-berry: var(--error-text);
+  --color-success: var(--fresh-text);
+  --color-error: var(--error-text);
+  --color-warning: var(--warning-text);
+  --btn-text: var(--text-on-ember);
+  --shadow-soft: var(--card-shadow);
+}
+
+/* ===================================================
+   ACCESSIBILITY MODES (Dark High Contrast / Larger Text / Reduced Motion)
+   =================================================== */
+[data-contrast="high"],
+[data-contrast="high"][data-theme="dark"] {
+  --bg-page: #170a12;
+  --bg-surface: #2a1220;
+  --text-main: #ffffff;
+  --text-muted: #ffefd9;
+  --border-hairline: rgba(255, 239, 217, 0.34);
+  --border-strong: rgba(255, 239, 217, 0.56);
+}
+
+[data-font-scale="large"] {
+  font-size: 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Smooth theme transition */
+body,
+.navbar,
+.card,
+.input,
+.btn {
+  transition:
+    background-color var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
+}

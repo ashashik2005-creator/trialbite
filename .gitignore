@@ -1,0 +1,28 @@
+# Secrets & environment variables (NEVER commit .env or service account keys!)
+.env
+.env.*
+!.env.example
+*firebase-adminsdk*.json
+firebase-service-account*.json
+serviceAccountKey*.json
+secrets/
+
+# Python virtual environment & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Local design references
+references/

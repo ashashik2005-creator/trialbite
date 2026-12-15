@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" style="color-scheme: dark; background-color: #2A1220;">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>TrailBite — Fresh Food Delivery in Bengaluru</title>
+  <meta name="description" content="Order freshly prepared meals from Bengaluru kitchens and follow your delivery live on the map." />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#2A1220" />
+  <meta property="og:title" content="TrailBite — Bengaluru Kitchens, Tracked Live" />
+  <meta property="og:description" content="Neighbourhood kitchens cooked fresh and routed street by street in ₹ INR." />
+  <meta property="og:type" content="website" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TrailBite" />
+  <link rel="manifest" href="/assets/manifest.webmanifest" />
+
+  <!-- Instant Dark Jamun & Accessibility Bootstrap (always dark, clears legacy light pref) -->
+  <script>
+    (function () {
+      try {
+        localStorage.removeItem("trailbite_theme");
+        document.documentElement.setAttribute("data-theme", "dark");
+        document.documentElement.removeAttribute("data-theme-pref");
+        document.documentElement.style.colorScheme = "dark";
+        if (localStorage.getItem("trailbite_contrast") === "high") {
+          document.documentElement.setAttribute("data-contrast", "high");
+        }
+        if (localStorage.getItem("trailbite_font_scale") === "large") {
+          document.documentElement.setAttribute("data-font-scale", "large");
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Two Chosen Google Fonts: Fraunces (Display) + Plus Jakarta Sans (Body/UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Leaflet OpenStreetMap -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+
+  <!-- GSAP + ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+
+  <link rel="stylesheet" href="/css/theme.css" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/css/auth.css" />
+</head>
+<body>
+  <a href="#appView" class="skip-link">Skip to main content</a>
+
+  <!-- Brief Scooter Preloader (runs once per browser session) -->
+  <div id="preloader" class="preloader" aria-hidden="true">
+    <div class="preloader-inner">
+      <svg class="preloader-scooter" viewBox="0 0 140 68" width="120" height="58" fill="none">
+        <line x1="8" y1="56" x2="132" y2="56" stroke="var(--color-accent)" stroke-width="2.5" stroke-dasharray="6 8" class="road-dash" stroke-linecap="round" />
+        <circle cx="38" cy="46" r="9" stroke="var(--color-accent)" stroke-width="3" />
+        <circle cx="96" cy="46" r="9" stroke="var(--color-accent)" stroke-width="3" />
+        <path d="M38 46 L52 28 H76 L88 40 L96 46" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+        <rect x="26" y="16" width="24" height="15" rx="4" fill="var(--brand-mark-dark)" />
+        <circle cx="80" cy="19" r="5" fill="var(--color-accent)" />
+      </svg>
+      <div class="tb-logo-lockup">
+        <p class="preloader-brand">Trail<span>Bite</span></p>
+      </div>
+      <p id="preloaderPercent" class="mono preloader-pct">0%</p>
+    </div>
+  </div>
+
+  <!-- Floating Pill Navigation Bar -->
+  <header class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="/" data-link class="brand-logo nav-pill-brand tb-logo-lockup" aria-label="TrailBite Home">
+        <span class="tb-wordmark">Trail<em class="italic-accent">Bite</em></span>
+      </a>
+
+      <!-- Center Nav Links + Search Pill -->
+      <div class="nav-center-pill">
+        <nav class="nav-links-inline" aria-label="Quick links">
+          <a href="/restaurants" data-link>Kitchens</a>
+          <a href="/orders" data-link>Orders</a>
+          <a href="/checkout" data-link>Checkout</a>
+        </nav>
+
+        <div class="nav-search-wrap">
+          <label for="globalSearchInput" class="sr-only">Search kitchens or dishes</label>
+          <input
+            id="globalSearchInput"
+            type="search"
+            class="nav-search-input"
+            placeholder="Search kitchens or dishes… (/)"
+            autocomplete="off"
+          />
+          <div id="searchDropdown" class="search-dropdown hidden" role="listbox" aria-label="Search suggestions"></div>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <button id="cartBtn" class="cart-btn" type="button" aria-label="Open basket">
+          <span>Basket</span>
+          <span id="cartCountBadge" class="cart-badge mono">0</span>
+        </button>
+
+        <a id="navAccountLink" href="/login" data-link class="btn btn-outline btn-sm">Sign In</a>
+
+        <button id="menuOpenBtn" class="btn btn-primary btn-sm" type="button" aria-expanded="false" aria-controls="menuOverlay">
+          Menu
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Full-Screen Numbered Overlay Menu -->
+  <nav id="menuOverlay" class="menu-overlay hidden" aria-hidden="true" aria-label="Primary site navigation">
+    <div class="menu-overlay-top container">
+      <span class="brand-logo tb-logo-lockup">
+        <span class="tb-wordmark">Trail<em class="italic-accent">Bite</em></span>
+      </span>
+      <button id="menuCloseBtn" class="btn btn-outline btn-sm" type="button">Close (Esc)</button>
+    </div>
+    <div class="container menu-overlay-grid">
+      <ul class="menu-numbered-list">
+        <li><a href="/" data-link data-menu-link><span class="mono">01</span> Home</a></li>
+        <li><a href="/restaurants" data-link data-menu-link><span class="mono">02</span> Browse Kitchens</a></li>
+        <li><a href="/orders" data-link data-menu-link><span class="mono">03</span> My Orders &amp; Tracking</a></li>
+        <li><a href="/checkout" data-link data-menu-link><span class="mono">04</span> Basket &amp; Checkout</a></li>
+        <li><a href="/dashboard/restaurant" data-link data-menu-link><span class="mono">05</span> Kitchen Portal</a></li>
+        <li><a href="/dashboard/delivery" data-link data-menu-link><span class="mono">06</span> Rider Hub</a></li>
+        <li><a href="/dashboard/admin" data-link data-menu-link><span class="mono">07</span> Operations Admin</a></li>
+        <li><a href="/profile" data-link data-menu-link><span class="mono">08</span> Profile &amp; Saved Addresses</a></li>
+      </ul>
+      <div class="menu-overlay-meta">
+        <p class="eyebrow">Bengaluru Local Delivery</p>
+        <p class="menu-tagline">Freshly cooked in neighborhood kitchens, <span class="italic-accent">tracked live</span> to your doorstep.</p>
+        <div id="menuAuthSummary" class="menu-auth-box"></div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Slide-Over Basket Drawer -->
+  <aside id="cartDrawer" class="cart-drawer hidden" aria-hidden="true" aria-label="Your basket">
+    <div class="cart-drawer-backdrop" id="cartBackdrop"></div>
+    <div class="cart-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="cartDrawerHeading">
+      <div class="cart-drawer-head">
+        <h2 id="cartDrawerHeading">Your <span class="italic-accent">Basket</span></h2>
+        <button id="cartCloseBtn" class="icon-btn" type="button" aria-label="Close basket">✕</button>
+      </div>
+      <div id="cartDrawerBody" class="cart-drawer-body"></div>
+      <div id="cartDrawerFooter" class="cart-drawer-footer"></div>
+    </div>
+  </aside>
+
+  <!-- Main Single-Page App Outlet -->
+  <main id="appView" class="app-view" tabindex="-1"></main>
+
+  <!-- Mobile Sticky Cart Bar (visible on small screens when basket has items) -->
+  <div id="mobileStickyCart" class="mobile-sticky-cart hidden">
+    <button id="mobileStickyCartBtn" class="btn btn-primary mobile-sticky-cart-btn" type="button">
+      <span id="mobileStickyCartSummary">View Basket</span>
+      <span id="mobileStickyCartTotal" class="mono">₹0</span>
+    </button>
+  </div>
+
+  <!-- Non-blocking Order Celebration Notification -->
+  <div id="celebrationOverlay" class="celebration-overlay hidden" role="status" aria-live="polite">
+    <canvas id="confettiCanvas" class="confetti-canvas"></canvas>
+    <div class="celebration-card">
+      <svg class="pan-toss-svg" viewBox="0 0 80 60" width="64" height="48" fill="none" aria-hidden="true">
+        <path d="M14 38 H50 C50 48 14 48 14 38 Z" fill="var(--color-accent)" />
+        <line x1="50" y1="39" x2="72" y2="33" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+        <circle class="tossed-morsel m1" cx="26" cy="22" r="4" fill="var(--color-primary)" />
+        <circle class="tossed-morsel m2" cx="38" cy="16" r="3.5" fill="var(--fresh-text)" />
+      </svg>
+      <div>
+        <p class="eyebrow" style="margin-bottom:0.2rem;">Order Sent</p>
+        <h3 id="celebrationTitle">Kitchen received your order</h3>
+        <p id="celebrationSub" class="text-muted" style="margin:0;font-size:0.86rem;">Follow live updates below.</p>
+      </div>
+      <button id="celebrationCloseBtn" class="btn btn-outline btn-sm" type="button">Dismiss</button>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Editorial Footer (No Newsletter) -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-hero-cta">
+        <p class="eyebrow">(FRESHLY MADE IN BENGALURU)</p>
+        <h2 class="footer-hero-heading">
+          CRAVING SOMETHING GOOD?<br />
+          <span class="italic-accent">we'll track it to your door.</span>
+        </h2>
+        <a href="/restaurants" data-link class="btn btn-primary">Explore Bengaluru Kitchens →</a>
+      </div>
+
+      <div class="footer-top">
+        <div>
+          <p class="text-muted" style="margin:0;">TrailBite · Live neighbourhood food delivery</p>
+          <p class="mono text-muted" style="margin:0.35rem 0 0;font-size:0.82rem;">Indiranagar · Koramangala · Jayanagar · Bengaluru</p>
+        </div>
+        <div class="footer-links">
+          <a href="/privacy" data-link>Privacy</a>
+          <a href="/terms" data-link>Terms</a>
+          <a href="/refund-policy" data-link>Refund Policy</a>
+          <a href="/contact" data-link>Contact</a>
+          <a href="/grievance" data-link>Grievance</a>
+        </div>
+      </div>
+
+      <div class="footer-giant-wordmark" aria-hidden="true">
+        Trail<span>Bite</span>
+      </div>
+
+      <div class="footer-bottom">
+        <span class="mono text-muted">© 2026 TrailBite · Bengaluru · Prices in ₹ INR</span>
+        <button id="backToTopBtn" class="btn btn-outline btn-sm" type="button">Back to top ↑</button>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

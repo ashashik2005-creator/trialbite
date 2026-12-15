@@ -1,0 +1,12 @@
+{
+  "name": "TrailBite — Bengaluru Food Delivery & Live Tracking",
+  "short_name": "TrailBite",
+  "description": "Order freshly prepared meals from Bengaluru kitchens and follow your delivery live on the map.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#2A1220",
+  "theme_color": "#2A1220",
+  "icons": []
+}
