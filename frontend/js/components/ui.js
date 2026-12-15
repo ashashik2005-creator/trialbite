@@ -687,4 +687,26 @@ export function initNavbarAndOverlays(navigate) {
   document.getElementById("backToTopBtn")?.addEventListener("click", () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
+
+  // Auto-hide navbar slightly on downward scroll, reveal immediately on scroll up
+  const navbar = document.getElementById("navbar");
+  let lastScrollY = window.scrollY || 0;
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!navbar) return;
+      const currY = window.scrollY || 0;
+      const menuOpen = menuOverlay && !menuOverlay.classList.contains("hidden");
+      const searchFocused = searchInput && document.activeElement === searchInput;
+      if (menuOpen || searchFocused || currY < 84) {
+        navbar.classList.remove("is-hidden-scroll");
+      } else if (currY > lastScrollY + 10) {
+        navbar.classList.add("is-hidden-scroll");
+      } else if (currY < lastScrollY - 8) {
+        navbar.classList.remove("is-hidden-scroll");
+      }
+      lastScrollY = currY;
+    },
+    { passive: true }
+  );
 }

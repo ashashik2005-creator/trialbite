@@ -332,6 +332,11 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
   z-index: 500;
   padding: max(10px, env(safe-area-inset-top, 10px)) 0 10px;
   pointer-events: none;
+  transition: transform 0.24s var(--ease-out);
+}
+
+.navbar.is-hidden-scroll {
+  transform: translateY(-115%);
 }
 
 .nav-inner {
@@ -2071,14 +2076,355 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator {
   .tossed-morsel,
   .cart-btn.bouncing,
   .skeleton,
-  .tb-marquee-track {
+  .tb-marquee-track,
+  .tb-scooter-ring,
+  .tb-steam-line,
+  .tb-skyline-track {
     animation: none !important;
   }
   .tilt-card,
   .btn,
   .app-view,
-  .tb-cat-strip {
+  .tb-cat-strip,
+  .navbar,
+  .tb-route-curtain,
+  .tb-wheel-card,
+  .tb-spinner-disc {
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* ==========================================================================
+   Editorial Motion, Spice Particle Canvas, Arc Dish Wheel & Live Tracking FX
+   (Strictly uses theme.css tokens — zero hard-coded hex values)
+   ========================================================================== */
+.tb-route-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 1550;
+  background: var(--bg-deep);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(100%);
+  transition: opacity 0.16s var(--ease-out), transform 0.22s var(--ease-out);
+}
+
+.tb-route-curtain.is-active {
+  opacity: 0.72;
+  transform: translateY(0%);
+}
+
+.tb-hero-particles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.tb-hero-band > .container {
+  position: relative;
+  z-index: 1;
+}
+
+.tb-story-word {
+  transition: opacity 0.22s var(--ease-out);
+}
+
+.tb-story-marker-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--color-primary);
+  margin-right: 10px;
+  vertical-align: middle;
+  transition: transform 0.35s var(--ease-out);
+}
+
+/* Dot-Matrix Interactive Recipe Showcase */
+.tb-recipe-shell {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+@media (min-width: 820px) {
+  .tb-recipe-shell {
+    grid-template-columns: 0.85fr 1.15fr;
+  }
+}
+
+.tb-dotmatrix-panel {
+  background: var(--bg-deep);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  min-height: 250px;
+  position: relative;
+}
+
+.tb-dotmatrix-canvas {
+  width: 184px;
+  height: 184px;
+  display: block;
+}
+
+.tb-recipe-step-btn {
+  text-align: left;
+  width: 100%;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  color: var(--text-main);
+  cursor: pointer;
+  transition: border-color var(--dur-base) var(--ease-out), transform var(--dur-fast) var(--ease-out), background-color var(--dur-base) var(--ease-out);
+}
+
+.tb-recipe-step-btn:hover {
+  border-color: var(--border-strong);
+  transform: translateX(3px);
+}
+
+.tb-recipe-step-btn.is-active {
+  background: var(--bg-raised);
+  border-color: var(--color-accent);
+  box-shadow: var(--focus-glow);
+}
+
+/* Mood Picker & 3D Curved Dish Wheel */
+.tb-mood-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.tb-mood-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tb-wheel-stage {
+  position: relative;
+  overflow: hidden;
+  padding: 20px 0 18px;
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.tb-wheel-stage:active {
+  cursor: grabbing;
+}
+
+.tb-wheel-track {
+  position: relative;
+  height: 315px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tb-wheel-card {
+  position: absolute;
+  width: min(262px, 72vw);
+  min-height: 274px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: var(--card-shadow);
+  transition: transform 0.36s var(--ease-out), opacity 0.3s var(--ease-out), border-color 0.24s ease;
+  will-change: transform, opacity;
+}
+
+.tb-wheel-card.is-center {
+  border-color: var(--color-accent);
+  box-shadow: 0 22px 44px var(--visual-shadow);
+}
+
+.tb-wheel-now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding: 12px 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+}
+
+/* Spin the Wheel Modal */
+.tb-spinner-wrap {
+  position: relative;
+  width: 248px;
+  height: 248px;
+  margin: var(--space-3) auto;
+}
+
+.tb-spinner-pointer {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 11px solid transparent;
+  border-right: 11px solid transparent;
+  border-top: 20px solid var(--color-accent);
+  z-index: 3;
+}
+
+.tb-spinner-disc {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 3px solid var(--border-strong);
+  box-shadow: var(--card-shadow);
+  transition: transform 3.1s cubic-bezier(0.14, 0.86, 0.22, 1);
+}
+
+/* Upgraded Live Tracking */
+.tb-track-hero-stage {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  margin-bottom: var(--space-4);
+  display: grid;
+  gap: var(--space-3);
+}
+
+.tb-stage-scene {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.tb-stage-illus {
+  width: 76px;
+  height: 76px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-deep);
+  border: 1px solid var(--border-hairline);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.tb-track-progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-deep);
+  overflow: hidden;
+  border: 1px solid var(--border-hairline);
+}
+
+.tb-track-progress-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+  transition: width 0.55s var(--ease-out);
+}
+
+.tb-map-shell {
+  position: relative;
+}
+
+.tb-map-overlay-bar {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 420;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+  max-width: calc(100% - 64px);
+}
+
+.tb-map-chip {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--pill-glass);
+  color: var(--text-main);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+
+.tb-map-chip.active {
+  background: var(--color-primary);
+  color: var(--btn-text);
+  border-color: transparent;
+}
+
+.tb-scooter-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid var(--color-accent);
+  animation: tbRadarPulse 1.8s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes tbRadarPulse {
+  0% { transform: scale(0.72); opacity: 0.9; }
+  100% { transform: scale(1.45); opacity: 0; }
+}
+
+.tb-steam-line {
+  animation: tbSteamRise 1.8s ease-in-out infinite;
+}
+
+@keyframes tbSteamRise {
+  0%, 100% { transform: translateY(2px); opacity: 0.45; }
+  50% { transform: translateY(-4px); opacity: 1; }
+}
+
+.tb-skyline-track {
+  animation: tbSkyScroll 2.2s linear infinite;
+}
+
+@keyframes tbSkyScroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-28px); }
+}
+
+.tb-confirm-cancel-box {
+  background: var(--banner-error-bg);
+  border: 1px solid var(--error-text);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  display: grid;
+  gap: var(--space-2);
+}
+
+.tb-milestone-log {
+  margin-top: var(--space-2);
+  display: grid;
+  gap: 4px;
+  font-size: 0.78rem;
 }

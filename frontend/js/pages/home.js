@@ -11,7 +11,10 @@ import {
   animateCounters,
   attachInteractiveMotion,
   flyToCart,
-  initDragCarousel,
+  initCurvedDishWheel,
+  initDotMatrixShowcase,
+  initHeroSpiceParticles,
+  initWordReveal,
 } from "/js/animations/effects.js";
 import { initHero3DBurger } from "/js/animations/hero3d.js";
 import { openAddressPickerSheet, resolveActiveAddress } from "/js/components/addressBook.js";
@@ -33,9 +36,12 @@ const SIX_CATEGORIES = [
 ];
 
 export async function renderHomePage(root, navigate) {
+  const cleanups = [];
+
   root.innerHTML = `
     <!-- ATMOSPHERIC GRAINY HERO BAND -->
     <section class="tb-hero-band">
+      <canvas id="heroSpiceCanvas" class="tb-hero-particles" aria-hidden="true"></canvas>
       <div class="container">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:var(--space-3);">
           <button id="homeDeliverToBtn" type="button" class="btn btn-outline btn-sm" style="color:var(--color-hero-cream);border-color:rgba(246,235,217,0.28);max-width:100%;">
@@ -142,7 +148,7 @@ export async function renderHomePage(root, navigate) {
       </div>
     </section>
 
-    <!-- TRENDING DISHES (Drag Carousel) -->
+    <!-- TRENDING DISHES (Curved 3D Arc Wheel + Mood Cravings + Spin to Pick) -->
     <section class="editorial-section">
       <div class="container">
         <div class="section-header">
@@ -152,9 +158,20 @@ export async function renderHomePage(root, navigate) {
               SIGNATURE <span class="italic-serif">dishes.</span>
             </h2>
           </div>
-          <div style="display:flex;gap:0.5rem;">
-            <button id="carouselPrev" class="btn btn-outline btn-sm" type="button" aria-label="Previous dishes">←</button>
-            <button id="carouselNext" class="btn btn-outline btn-sm" type="button" aria-label="Next dishes">→</button>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+            <button id="openSpinWheelBtn" class="btn btn-outline btn-sm" type="button">Spin to pick</button>
+            <button id="carouselPrev" class="btn btn-outline btn-sm" type="button" aria-label="Previous dish">←</button>
+            <button id="carouselNext" class="btn btn-outline btn-sm" type="button" aria-label="Next dish">→</button>
+          </div>
+        </div>
+        <div class="tb-mood-bar">
+          <div id="homeMoodPills" class="tb-mood-pills" role="group" aria-label="Filter dishes by mood">
+            <button type="button" class="pill active" data-mood="all">All Cravings</button>
+            <button type="button" class="pill" data-mood="spicy">Spicy</button>
+            <button type="button" class="pill" data-mood="comfort">Comfort</button>
+            <button type="button" class="pill" data-mood="sweet">Sweet</button>
+            <button type="button" class="pill" data-mood="healthy">Healthy</button>
+            <button type="button" class="pill" data-mood="quick">Quick Bites</button>
           </div>
         </div>
         <div id="popularDishesSlot">
@@ -194,11 +211,11 @@ export async function renderHomePage(root, navigate) {
     <!-- CONTRAST EDITORIAL STORY BAND -->
     <section class="tb-story-band">
       <div class="container">
-        <p class="eyebrow">(03) WHY WE EXIST</p>
+        <p class="eyebrow"><span id="storyMarkerDot" class="tb-story-marker-dot" aria-hidden="true"></span>(03) WHY WE EXIST</p>
         <h2 class="tb-mixed-headline">
           GOOD KITCHENS DESERVE <span class="italic-serif">great delivery.</span>
         </h2>
-        <p class="tb-story-quote">
+        <p id="homeStoryQuote" class="tb-story-quote">
           TrailBite connects hungry Bengaluru neighbourhoods with independent cooks — every plate comes from
           <span class="tb-story-mark">local kitchens<sup>01</sup></span>, made
           <span class="tb-story-mark">cooked to order<sup>02</sup></span>, and
@@ -258,7 +275,7 @@ export async function renderHomePage(root, navigate) {
         </div>
       </div>
 
-      <!-- HOW IT WORKS (Editorial Steps) -->
+      <!-- HOW IT WORKS (Interactive Dot-Matrix Showcase) -->
       <section class="editorial-section">
         <div class="container">
           <div class="section-header">
@@ -268,32 +285,33 @@ export async function renderHomePage(root, navigate) {
                 SIMPLE FROM KITCHEN <span class="italic-serif">to doorstep.</span>
               </h2>
             </div>
+            <p id="recipeStepCounter" class="mono text-muted" style="margin:0;">01 / 03</p>
           </div>
-          <div class="grid-3">
-            <article class="tb-step-card">
-              <div>
-                <p class="eyebrow">01 / 03 · STEP 01</p>
-                <h3 class="tb-step-heading">PICK YOUR MEAL</h3>
-                <p class="text-muted" style="margin:0;">Browse nearby Bengaluru kitchens with clear ₹ prices and add cooking or allergy notes.</p>
-              </div>
-              <div class="tb-step-tags">BROWSE ▪ CUSTOMIZE ▪ CHECKOUT</div>
-            </article>
-            <article class="tb-step-card">
-              <div>
-                <p class="eyebrow">02 / 03 · STEP 02</p>
-                <h3 class="tb-step-heading">COOKED FRESH</h3>
-                <p class="text-muted" style="margin:0;">Watch live kitchen updates from Accepted to Preparing. Cancel anytime before cooking starts.</p>
-              </div>
-              <div class="tb-step-tags">ACCEPTED ▪ PREPARING ▪ PACKED</div>
-            </article>
-            <article class="tb-step-card">
-              <div>
-                <p class="eyebrow">03 / 03 · STEP 03</p>
-                <h3 class="tb-step-heading">TRACK LIVE</h3>
-                <p class="text-muted" style="margin:0;">Follow your rider across Bengaluru streets on OpenStreetMap with a live arrival countdown.</p>
-              </div>
-              <div class="tb-step-tags">PICKED UP ▪ ON MAP ▪ DELIVERED</div>
-            </article>
+          <div class="tb-recipe-shell">
+            <div class="tb-dotmatrix-panel">
+              <canvas id="recipeDotCanvas" class="tb-dotmatrix-canvas" width="184" height="184" aria-hidden="true"></canvas>
+              <span id="recipeDotCaption" class="eyebrow" style="margin:0;color:var(--color-accent);">01 · Pick Your Craving</span>
+            </div>
+            <div style="display:grid;gap:var(--space-2);">
+              <button class="tb-recipe-step-btn is-active" type="button" data-recipe-step="0" data-caption="01 · Pick Your Craving">
+                <p class="eyebrow" style="margin-bottom:4px;">01 / 03 · UNDERSTAND CRAVING</p>
+                <h3 class="tb-step-heading" style="margin-bottom:4px;">PICK YOUR MEAL</h3>
+                <p class="text-muted" style="margin:0;font-size:0.9rem;">Filter 30+ Bengaluru kitchens by mood, cuisine, or veg preference with transparent ₹ prices.</p>
+                <div class="tb-step-tags" style="margin-top:8px;">MOOD PICKER ▪ CUSTOMIZE ▪ CHECKOUT</div>
+              </button>
+              <button class="tb-recipe-step-btn" type="button" data-recipe-step="1" data-caption="02 · Cooked Fresh">
+                <p class="eyebrow" style="margin-bottom:4px;">02 / 03 · PREPARE TO ORDER</p>
+                <h3 class="tb-step-heading" style="margin-bottom:4px;">COOKED FRESH</h3>
+                <p class="text-muted" style="margin:0;font-size:0.9rem;">Watch kitchen milestones from Accepted to Preparing. Free cancellation before cooking starts.</p>
+                <div class="tb-step-tags" style="margin-top:8px;">ACCEPTED ▪ PREPARING ▪ SEALED</div>
+              </button>
+              <button class="tb-recipe-step-btn" type="button" data-recipe-step="2" data-caption="03 · Track Live on Map">
+                <p class="eyebrow" style="margin-bottom:4px;">03 / 03 · FOLLOW EVERY TURN</p>
+                <h3 class="tb-step-heading" style="margin-bottom:4px;">TRACK LIVE</h3>
+                <p class="text-muted" style="margin:0;font-size:0.9rem;">Watch your scooter glide along Bengaluru streets on OpenStreetMap with live ETA &amp; OTP handover.</p>
+                <div class="tb-step-tags" style="margin-top:8px;">PICKED UP ▪ ON MAP ▪ DELIVERED</div>
+              </button>
+            </div>
           </div>
         </div>
       </section>
@@ -318,6 +336,24 @@ export async function renderHomePage(root, navigate) {
   `;
 
   initHero3DBurger(document.getElementById("hero3dStage"));
+  cleanups.push(initHeroSpiceParticles(document.getElementById("heroSpiceCanvas")));
+  cleanups.push(initWordReveal(document.getElementById("homeStoryQuote"), document.getElementById("storyMarkerDot")));
+
+  const dotMatrix = initDotMatrixShowcase(document.getElementById("recipeDotCanvas"));
+  cleanups.push(() => dotMatrix.destroy());
+  const recipeBtns = Array.from(root.querySelectorAll("[data-recipe-step]"));
+  const recipeCounter = document.getElementById("recipeStepCounter");
+  const recipeCaption = document.getElementById("recipeDotCaption");
+  const activateRecipeStep = (idx) => {
+    recipeBtns.forEach((b, i) => b.classList.toggle("is-active", i === idx));
+    dotMatrix.setStep(idx);
+    if (recipeCounter) recipeCounter.textContent = `0${idx + 1} / 03`;
+    if (recipeCaption) recipeCaption.textContent = recipeBtns[idx]?.getAttribute("data-caption") || "";
+  };
+  recipeBtns.forEach((btn, idx) => {
+    btn.addEventListener("click", () => activateRecipeStep(idx));
+  });
+
   attachInteractiveMotion(root);
 
   const syncHomeDeliverAddress = async () => {
@@ -444,40 +480,60 @@ export async function renderHomePage(root, navigate) {
         hydrateLazyImages(orderAgainSlot);
       }
 
-      // 5. Trending Dishes Carousel
-      const trending = highlights.trending_dishes || [];
-      if (!trending.length) {
+      // 5. Trending Dishes Curved 3D Arc Wheel + Mood Cravings + Spin to Pick
+      const allTrending = highlights.trending_dishes || [];
+      let wheelCleanup = () => {};
+
+      const matchesMood = (dish, mood) => {
+        if (mood === "all") return true;
+        const hay = `${dish.name || ""} ${dish.category || ""} ${dish.spice_level || ""} ${dish.description || ""}`.toLowerCase();
+        if (mood === "spicy") return dish.spice_level === "Hot" || dish.spice_level === "Spicy" || /chilli|masala|pepper|vindaloo|andhra|biryani|spicy/.test(hay);
+        if (mood === "comfort") return /biryani|butter|makhani|noodle|rice|thali|curry|pasta|parotta/.test(hay);
+        if (mood === "sweet") return /cake|jamun|kheer|ice|gelato|shake|dessert|brownie|sweet|croissant/.test(hay);
+        if (mood === "healthy") return /salad|bowl|soup|idli|grilled|juice/.test(hay);
+        if (mood === "quick") return /roll|burger|momo|samosa|puri|fries|sandwich|coffee|dosa|vada/.test(hay);
+        return true;
+      };
+
+      const renderDishWheel = (mood = "all") => {
+        wheelCleanup();
+        const filtered = allTrending.filter((d) => matchesMood(d, mood));
+        const list = filtered.length ? filtered : allTrending;
+
+        if (!list.length) {
+          dishesSlot.innerHTML = `
+            <div class="card state-box">
+              <p class="eyebrow">${isLiveMode() ? "Coming soon" : "No dishes available"}</p>
+              <p class="text-muted" style="margin:0;">${
+                isLiveMode()
+                  ? "Verified Bengaluru partner dishes are onboarding — check back shortly."
+                  : "No dishes are active yet."
+              }</p>
+            </div>`;
+          return;
+        }
+
         dishesSlot.innerHTML = `
-          <div class="card state-box">
-            <p class="eyebrow">${isLiveMode() ? "Coming soon" : "No dishes available"}</p>
-            <p class="text-muted" style="margin:0;">${
-              isLiveMode()
-                ? "Verified Bengaluru partner dishes are onboarding — check back shortly."
-                : "No dishes are active yet."
-            }</p>
-          </div>`;
-      } else {
-        dishesSlot.innerHTML = `
-          <div id="dishCarouselShell" class="carousel-shell">
-            <div id="dishCarouselTrack" class="carousel-track">
-              ${trending
+          <div id="dishWheelStage" class="tb-wheel-stage">
+            <div class="tb-wheel-track">
+              ${list
                 .map(
                   (d, idx) => `
-                <article class="card carousel-card tilt-card">
+                <article class="tb-wheel-card" data-wheel-idx="${idx}">
                   <div>
-                    <div class="img-blur-wrap" style="height:150px;margin-bottom:var(--space-2);">
+                    <div class="img-blur-wrap" style="height:132px;margin-bottom:var(--space-2);">
                       <img src="${escapeHtml(d.image_url)}" alt="${escapeHtml(d.name)}" loading="lazy" data-blur-img />
                       <span class="offer-ribbon">${escapeHtml(formatRatingText(d.rating))}</span>
                     </div>
-                    <p class="eyebrow" style="margin-bottom:0.2rem;">${escapeHtml(d.restaurant_name)}</p>
-                    <h3 style="margin:0 0 0.35rem;font-size:1.05rem;">
+                    <p class="eyebrow" style="margin-bottom:0.2rem;font-size:0.68rem;">${escapeHtml(d.restaurant_name)}</p>
+                    <h3 style="margin:0 0 0.25rem;font-size:0.98rem;line-height:1.25;">
                       <span class="${d.is_veg ? "veg-dot" : "nonveg-dot"}" title="${d.is_veg ? "Vegetarian" : "Non-Vegetarian"}"></span>
                       ${escapeHtml(d.name)}
                     </h3>
                   </div>
-                  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.75rem;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.55rem;gap:0.4rem;">
                     <span class="mono" style="font-weight:700;">${formatINR(d.price)}</span>
-                    <div style="display:flex;gap:0.4rem;">
+                    <div style="display:flex;gap:0.35rem;">
                       <a href="/restaurant/${escapeHtml(d.restaurant_slug)}" data-link class="btn btn-outline btn-sm">Menu</a>
                       <button class="btn btn-primary btn-sm" type="button" data-carousel-add="${idx}">+ Add</button>
                     </div>
@@ -486,12 +542,20 @@ export async function renderHomePage(root, navigate) {
                 )
                 .join("")}
             </div>
+          </div>
+          <div class="tb-wheel-now">
+            <div>
+              <span class="eyebrow" style="margin:0 0 2px;display:block;">NOW SERVING · DRAG OR CLICK CARDS</span>
+              <strong id="wheelNowTitle" style="font-size:1.02rem;">${escapeHtml(list[0].name)}</strong>
+              <span id="wheelNowMeta" class="text-muted mono" style="font-size:0.84rem;margin-left:8px;">${escapeHtml(list[0].restaurant_name)} · ${formatINR(list[0].price)}</span>
+            </div>
+            <a id="wheelNowMenuLink" href="/restaurant/${escapeHtml(list[0].restaurant_slug)}" data-link class="btn btn-outline btn-sm">Open kitchen →</a>
           </div>`;
 
         hydrateLazyImages(dishesSlot);
         dishesSlot.querySelectorAll("[data-carousel-add]").forEach((btn) => {
           btn.addEventListener("click", () => {
-            const d = trending[Number(btn.getAttribute("data-carousel-add"))];
+            const d = list[Number(btn.getAttribute("data-carousel-add"))];
             if (!d) return;
             const pseudoRest = {
               id: d.restaurant_id,
@@ -505,13 +569,158 @@ export async function renderHomePage(root, navigate) {
           });
         });
 
-        initDragCarousel(
-          document.getElementById("dishCarouselShell"),
-          document.getElementById("dishCarouselTrack"),
-          document.getElementById("carouselPrev"),
-          document.getElementById("carouselNext")
-        );
-      }
+        const wheelCards = Array.from(dishesSlot.querySelectorAll("[data-wheel-idx]"));
+        wheelCleanup = initCurvedDishWheel({
+          stageEl: document.getElementById("dishWheelStage"),
+          cards: wheelCards,
+          prevBtn: document.getElementById("carouselPrev"),
+          nextBtn: document.getElementById("carouselNext"),
+          onFocusChange: (idx) => {
+            const d = list[idx];
+            if (!d) return;
+            const titleEl = document.getElementById("wheelNowTitle");
+            const metaEl = document.getElementById("wheelNowMeta");
+            const linkEl = document.getElementById("wheelNowMenuLink");
+            if (titleEl) titleEl.textContent = d.name;
+            if (metaEl) metaEl.textContent = `${d.restaurant_name} · ${formatINR(d.price)}`;
+            if (linkEl) linkEl.setAttribute("href", `/restaurant/${encodeURIComponent(d.restaurant_slug)}`);
+          },
+        });
+      };
+
+      renderDishWheel("all");
+      cleanups.push(() => wheelCleanup());
+
+      document.getElementById("homeMoodPills")?.querySelectorAll("[data-mood]").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          const mood = pill.getAttribute("data-mood") || "all";
+          document.querySelectorAll("#homeMoodPills [data-mood]").forEach((b) => b.classList.toggle("active", b === pill));
+          renderDishWheel(mood);
+        });
+      });
+
+      // Spin-the-Wheel Modal for undecided diners
+      document.getElementById("openSpinWheelBtn")?.addEventListener("click", () => {
+        if (!allTrending.length) {
+          showToast("Dishes are still loading.", "info");
+          return;
+        }
+        document.getElementById("tbSpinSheet")?.remove();
+        const sheet = document.createElement("div");
+        sheet.id = "tbSpinSheet";
+        sheet.className = "tb-sheet-overlay";
+        let vegOnly = false;
+        let under250 = false;
+        let currentDeg = 0;
+        let spinning = false;
+
+        const pool = () => {
+          const res = allTrending.filter((d) => (!vegOnly || d.is_veg) && (!under250 || Number(d.price) <= 250));
+          return (res.length ? res : allTrending).slice(0, 8);
+        };
+
+        const paletteSlices = ["#B62A46", "#3A1B2E", "#E7A94B", "#4A243B", "#C93553", "#170A12", "#8F223A", "#3A6B29"];
+        const buildDiscGradient = (items) => {
+          const step = 360 / items.length;
+          return `conic-gradient(${items
+            .map((_, idx) => `${paletteSlices[idx % paletteSlices.length]} ${(idx * step).toFixed(1)}deg ${((idx + 1) * step).toFixed(1)}deg`)
+            .join(", ")})`;
+        };
+
+        sheet.innerHTML = `
+          <div class="tb-sheet-backdrop" data-close-spin></div>
+          <div class="tb-sheet-panel" role="dialog" aria-modal="true" aria-label="Spin to pick a Bengaluru dish">
+            <div class="tb-sheet-head">
+              <div>
+                <p class="eyebrow" style="margin:0;">UNDECIDED?</p>
+                <h3 style="margin:0;font-family:var(--font-serif);">Spin the <span class="italic-accent">Craving Wheel</span></h3>
+              </div>
+              <button type="button" class="icon-btn" data-close-spin aria-label="Close wheel">✕</button>
+            </div>
+            <div class="tb-sheet-body" style="text-align:center;">
+              <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:8px;">
+                <button type="button" class="pill" id="spinVegToggle">Veg Only</button>
+                <button type="button" class="pill" id="spinBudgetToggle">Under ₹250</button>
+              </div>
+              <div class="tb-spinner-wrap">
+                <div class="tb-spinner-pointer" aria-hidden="true"></div>
+                <div id="spinDiscEl" class="tb-spinner-disc"></div>
+              </div>
+              <div id="spinResultBox" class="card" style="text-align:left;background:var(--bg-raised);margin-top:10px;">
+                <p class="text-muted" style="margin:0;">Tap <strong>Spin now</strong> to pick a fresh dish from Bengaluru kitchens.</p>
+              </div>
+              <button id="spinGoBtn" type="button" class="btn btn-primary" style="width:100%;margin-top:12px;">Spin now</button>
+            </div>
+          </div>`;
+        document.body.appendChild(sheet);
+
+        const discEl = sheet.querySelector("#spinDiscEl");
+        const resultBox = sheet.querySelector("#spinResultBox");
+        const goBtn = sheet.querySelector("#spinGoBtn");
+
+        const syncDisc = () => {
+          if (discEl) discEl.style.background = buildDiscGradient(pool());
+        };
+        syncDisc();
+
+        sheet.querySelector("#spinVegToggle")?.addEventListener("click", (e) => {
+          vegOnly = !vegOnly;
+          e.currentTarget.classList.toggle("active", vegOnly);
+          syncDisc();
+        });
+        sheet.querySelector("#spinBudgetToggle")?.addEventListener("click", (e) => {
+          under250 = !under250;
+          e.currentTarget.classList.toggle("active", under250);
+          syncDisc();
+        });
+
+        const closeSpin = () => sheet.remove();
+        sheet.querySelectorAll("[data-close-spin]").forEach((el) => el.addEventListener("click", closeSpin));
+
+        goBtn?.addEventListener("click", () => {
+          if (spinning) return;
+          const items = pool();
+          if (!items.length) return;
+          spinning = true;
+          goBtn.disabled = true;
+          goBtn.textContent = "Spinning…";
+
+          const pickIdx = Math.floor(Math.random() * items.length);
+          const sliceAngle = 360 / items.length;
+          const targetCenter = pickIdx * sliceAngle + sliceAngle / 2;
+          const delta = 1440 + ((360 - targetCenter - (currentDeg % 360) + 360) % 360);
+          currentDeg += delta;
+          if (discEl) discEl.style.transform = `rotate(${currentDeg}deg)`;
+
+          setTimeout(() => {
+            spinning = false;
+            goBtn.disabled = false;
+            goBtn.textContent = "Spin again";
+            const picked = items[pickIdx];
+            if (!resultBox || !picked) return;
+            resultBox.innerHTML = `
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                <div>
+                  <span class="eyebrow" style="margin:0;">YOUR PICK · ${escapeHtml(picked.restaurant_name)}</span>
+                  <h4 style="margin:2px 0;font-size:1.08rem;">${escapeHtml(picked.name)}</h4>
+                  <span class="mono" style="font-weight:700;">${formatINR(picked.price)}</span>
+                </div>
+                <div style="display:flex;gap:8px;">
+                  <a href="/restaurant/${escapeHtml(picked.restaurant_slug)}" data-link class="btn btn-outline btn-sm" data-close-spin>Menu</a>
+                  <button type="button" class="btn btn-primary btn-sm" id="spinAddDishBtn">+ Add</button>
+                </div>
+              </div>`;
+            resultBox.querySelectorAll("[data-close-spin]").forEach((el) => el.addEventListener("click", closeSpin));
+            resultBox.querySelector("#spinAddDishBtn")?.addEventListener("click", (ev) => {
+              const ok = addToCart({ id: picked.restaurant_id, name: picked.restaurant_name, slug: picked.restaurant_slug }, picked);
+              if (ok) {
+                flyToCart(ev.currentTarget);
+                showToast(`Added ${picked.name} to basket`, "success");
+              }
+            });
+          }, 3150);
+        });
+      });
 
       // 6. Paginated Kitchens Grid + Tabs (All / Top Rated / Quick / Offers) + Endless Scroll
       let currentPage = 1;
@@ -636,4 +845,11 @@ export async function renderHomePage(root, navigate) {
   };
 
   await loadHomeData();
+  return () => {
+    cleanups.forEach((fn) => {
+      try {
+        fn?.();
+      } catch {}
+    });
+  };
 }

@@ -11,7 +11,7 @@ import {
   logout,
   setAuth,
 } from "/js/api.js";
-import { runScooterPreloader } from "/js/animations/effects.js";
+import { runScooterPreloader, triggerRouteCurtain } from "/js/animations/effects.js";
 import { initNavbarAndOverlays } from "/js/components/ui.js";
 import { renderHomePage } from "/js/pages/home.js";
 import {
@@ -90,6 +90,10 @@ export async function navigate(path, pushState = true) {
   let targetPath = url.pathname;
   let params = url.searchParams;
 
+  if (pushState) {
+    triggerRouteCurtain();
+  }
+
   const authed = isSignedIn();
   const modeCfg = await fetchAppMode();
   const isDevStyleGuide = targetPath === "/style-guide" && Boolean(modeCfg.is_dev);
@@ -117,7 +121,7 @@ export async function navigate(path, pushState = true) {
 
   if (targetPath === "/") {
     document.title = "TrailBite — Fresh Food Delivery in Bengaluru";
-    await renderHomePage(appView, navigate);
+    activeCleanup = await renderHomePage(appView, navigate);
   } else if (targetPath === "/login") {
     activeCleanup = renderLoginPage(appView, navigate);
   } else if (targetPath === "/signup") {

@@ -241,3 +241,386 @@ export function initDragCarousel(shellEl, trackEl, prevBtn, nextBtn) {
     update();
   });
 }
+
+let curtainTimer = null;
+export function triggerRouteCurtain() {
+  if (prefersReducedMotion()) return;
+  const curtain = document.getElementById("routeCurtain");
+  if (!curtain) return;
+  clearTimeout(curtainTimer);
+  curtain.classList.add("is-active");
+  curtainTimer = setTimeout(() => {
+    curtain.classList.remove("is-active");
+  }, 190);
+}
+
+/**
+ * Floating spice & jaggery stream canvas in the Hero section (60fps capped, pauses when hidden).
+ */
+export function initHeroSpiceParticles(canvas) {
+  if (!canvas || prefersReducedMotion()) return () => {};
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return () => {};
+
+  const css = getComputedStyle(document.documentElement);
+  const colors = [
+    css.getPropertyValue("--color-accent").trim() || "#E7A94B",
+    css.getPropertyValue("--link-text").trim() || "#EA7389",
+    css.getPropertyValue("--text-main").trim() || "#FFEFD9",
+  ];
+
+  let width = 0;
+  let height = 0;
+  let rafId = 0;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  const resize = () => {
+    const rect = canvas.getBoundingClientRect();
+    width = Math.max(300, Math.floor(rect.width));
+    height = Math.max(240, Math.floor(rect.height));
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  resize();
+
+  const count = width < 640 ? 22 : 42;
+  const particles = Array.from({ length: count }, (_, idx) => ({
+    x: Math.random() * width,
+    y: Math.random() * height,
+    vx: (Math.random() - 0.5) * 0.25,
+    vy: 0.38 + Math.random() * 0.65,
+    size: 1.6 + Math.random() * 2.6,
+    alpha: 0.14 + Math.random() * 0.34,
+    rot: Math.random() * Math.PI,
+    color: colors[idx % colors.length],
+  }));
+
+  const step = () => {
+    if (!document.hidden) {
+      ctx.clearRect(0, 0, width, height);
+      for (const p of particles) {
+        p.x += p.vx + Math.sin(p.y * 0.015) * 0.16;
+        p.y += p.vy;
+        p.rot += 0.012;
+        if (p.y > height + 10) {
+          p.y = -8;
+          p.x = width * (0.12 + Math.random() * 0.76);
+        }
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+        ctx.restore();
+      }
+    }
+    rafId = requestAnimationFrame(step);
+  };
+  rafId = requestAnimationFrame(step);
+
+  window.addEventListener("resize", resize);
+  return () => {
+    cancelAnimationFrame(rafId);
+    window.removeEventListener("resize", resize);
+  };
+}
+
+/**
+ * Scroll-scrubbed word-by-word opacity reveal for the editorial story block.
+ */
+export function initWordReveal(quoteEl, markerDotEl = null) {
+  if (!quoteEl) return () => {};
+  const walkAndWrap = (node) => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      const text = node.textContent || "";
+      if (!text.trim()) return;
+      const frag = document.createDocumentFragment();
+      const parts = text.split(/(\s+)/);
+      for (const part of parts) {
+        if (!part) continue;
+        if (/^\s+$/.test(part)) {
+          frag.appendChild(document.createTextNode(part));
+        } else {
+          const span = document.createElement("span");
+          span.className = "tb-story-word";
+          span.textContent = part;
+          frag.appendChild(span);
+        }
+      }
+      node.replaceWith(frag);
+      return;
+    }
+    if (node.nodeType === Node.ELEMENT_NODE && node.tagName !== "SUP") {
+      Array.from(node.childNodes).forEach(walkAndWrap);
+    }
+  };
+  walkAndWrap(quoteEl);
+
+  const words = Array.from(quoteEl.querySelectorAll(".tb-story-word"));
+  if (!words.length || prefersReducedMotion()) {
+    words.forEach((w) => (w.style.opacity = "1"));
+    return () => {};
+  }
+
+  const update = () => {
+    const rect = quoteEl.getBoundingClientRect();
+    const vh = window.innerHeight || 800;
+    const progress = Math.min(1, Math.max(0, (vh * 0.88 - rect.top) / (vh * 0.55 + rect.height * 0.4)));
+    const activeCount = Math.floor(progress * words.length);
+    words.forEach((w, i) => {
+      w.style.opacity = i <= activeCount ? "1" : "0.26";
+    });
+    if (markerDotEl) {
+      markerDotEl.style.transform = `rotate(${Math.round(progress * 180)}deg)`;
+    }
+  };
+  update();
+  window.addEventListener("scroll", update, { passive: true });
+  return () => window.removeEventListener("scroll", update);
+}
+
+/**
+ * Dot-matrix particle icon canvas that morphs between steps (0: Bowl, 1: Pan, 2: Scooter).
+ */
+export function initDotMatrixShowcase(canvas) {
+  if (!canvas) return { setStep: () => {}, destroy: () => {} };
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return { setStep: () => {}, destroy: () => {} };
+
+  const SHAPES = [
+    // Step 0: Warm Bowl & Steam
+    [
+      "..1..1..1",
+      "...1..1..",
+      ".........",
+      "111111111",
+      "111111111",
+      ".1111111.",
+      "..11111..",
+      "...111...",
+      ".1111111.",
+    ],
+    // Step 1: Hot Chef Skillet + Flame
+    [
+      "....1....",
+      "..1...1..",
+      "....1....",
+      ".111111..",
+      "111111111",
+      ".111111..",
+      ".........",
+      "..1.1.1..",
+      "...1.1...",
+    ],
+    // Step 2: Delivery Scooter
+    [
+      "....111..",
+      "...1..1..",
+      "..11111..",
+      "11111111.",
+      "111111111",
+      ".11...11.",
+      "1111.1111",
+      ".11...11.",
+      ".........",
+    ],
+  ];
+
+  const css = getComputedStyle(document.documentElement);
+  const accentColor = css.getPropertyValue("--color-accent").trim() || "#E7A94B";
+  const primaryColor = css.getPropertyValue("--link-text").trim() || "#EA7389";
+  const mutedColor = css.getPropertyValue("--border-strong").trim() || "rgba(255,239,217,0.24)";
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const size = 184;
+  canvas.width = size * dpr;
+  canvas.height = size * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const grid = 9;
+  const gap = 18;
+  const offset = (size - (grid - 1) * gap) / 2;
+  const dots = [];
+  for (let r = 0; r < grid; r++) {
+    for (let c = 0; c < grid; c++) {
+      const tx = offset + c * gap;
+      const ty = offset + r * gap;
+      dots.push({ r, c, x: tx, y: ty, tx, ty, vx: 0, vy: 0, on: false });
+    }
+  }
+
+  let activeStep = 0;
+  let rafId = 0;
+  let burstTick = 0;
+
+  const setStep = (idx) => {
+    activeStep = Math.max(0, Math.min(SHAPES.length - 1, Number(idx) || 0));
+    const mask = SHAPES[activeStep];
+    dots.forEach((d) => {
+      d.on = mask[d.r][d.c] === "1";
+      if (!prefersReducedMotion()) {
+        d.vx = (Math.random() - 0.5) * 9;
+        d.vy = (Math.random() - 0.5) * 9;
+      }
+    });
+    burstTick = 18;
+  };
+  setStep(0);
+
+  const render = () => {
+    if (!document.hidden) {
+      ctx.clearRect(0, 0, size, size);
+      for (const d of dots) {
+        if (!prefersReducedMotion()) {
+          d.vx = (d.vx + (d.tx - d.x) * 0.16) * 0.72;
+          d.vy = (d.vy + (d.ty - d.y) * 0.16) * 0.72;
+          d.x += d.vx;
+          d.y += d.vy;
+        } else {
+          d.x = d.tx;
+          d.y = d.ty;
+        }
+        ctx.beginPath();
+        const rad = d.on ? (burstTick > 0 ? 5.6 : 4.8) : 2.1;
+        ctx.arc(d.x, d.y, rad, 0, Math.PI * 2);
+        ctx.fillStyle = d.on ? ((d.r + d.c) % 3 === 0 ? primaryColor : accentColor) : mutedColor;
+        ctx.fill();
+      }
+      if (burstTick > 0) burstTick -= 1;
+    }
+    if (!prefersReducedMotion()) {
+      rafId = requestAnimationFrame(render);
+    }
+  };
+  render();
+
+  return {
+    setStep,
+    destroy: () => cancelAnimationFrame(rafId),
+  };
+}
+
+/**
+ * Curved 3D Arc Card Wheel ("Now Serving") for trending/mood dishes.
+ */
+export function initCurvedDishWheel({
+  stageEl,
+  cards,
+  prevBtn,
+  nextBtn,
+  onFocusChange,
+}) {
+  if (!stageEl || !cards?.length) return () => {};
+  let activeIdx = 0;
+  let startX = 0;
+  let dragDelta = 0;
+  let dragging = false;
+
+  const total = cards.length;
+  const wrapIdx = (i) => ((i % total) + total) % total;
+
+  const layout = (extraDragPx = 0) => {
+    const dragOffsetCards = extraDragPx / 170;
+    const isNarrow = window.innerWidth < 520;
+    const xStep = isNarrow ? 195 : 245;
+
+    cards.forEach((card, i) => {
+      let rel = i - activeIdx + dragOffsetCards;
+      if (rel > total / 2) rel -= total;
+      if (rel < -total / 2) rel += total;
+
+      const abs = Math.abs(rel);
+      const visible = abs <= 2.6;
+      const tx = rel * xStep;
+      const ty = abs * abs * (isNarrow ? 9 : 13);
+      const rot = rel * (isNarrow ? 3.5 : 5.5);
+      const scale = Math.max(0.76, 1 - abs * 0.11);
+
+      card.style.opacity = visible ? String(Math.max(0.28, 1 - abs * 0.28)) : "0";
+      card.style.pointerEvents = visible ? "auto" : "none";
+      card.style.zIndex = String(Math.round(20 - abs * 4));
+      card.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) rotate(${rot.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+      card.classList.toggle("is-center", abs < 0.35);
+    });
+  };
+
+  const focusIndex = (nextIdx) => {
+    activeIdx = wrapIdx(nextIdx);
+    layout(0);
+    onFocusChange?.(activeIdx);
+  };
+
+  const onPrev = () => focusIndex(activeIdx - 1);
+  const onNext = () => focusIndex(activeIdx + 1);
+  prevBtn?.addEventListener("click", onPrev);
+  nextBtn?.addEventListener("click", onNext);
+
+  cards.forEach((card, i) => {
+    card.addEventListener("click", (e) => {
+      if (e.target.closest("button, a")) return;
+      if (i !== activeIdx) focusIndex(i);
+    });
+  });
+
+  const onDown = (e) => {
+    if (e.target.closest("button, a")) return;
+    dragging = true;
+    startX = e.clientX;
+    dragDelta = 0;
+  };
+  const onMove = (e) => {
+    if (!dragging) return;
+    dragDelta = e.clientX - startX;
+    layout(dragDelta);
+  };
+  const onUp = () => {
+    if (!dragging) return;
+    dragging = false;
+    if (dragDelta < -48) focusIndex(activeIdx + 1);
+    else if (dragDelta > 48) focusIndex(activeIdx - 1);
+    else layout(0);
+  };
+  const onResize = () => layout(0);
+
+  stageEl.addEventListener("pointerdown", onDown);
+  window.addEventListener("pointermove", onMove);
+  window.addEventListener("pointerup", onUp);
+  window.addEventListener("resize", onResize);
+
+  focusIndex(0);
+
+  return () => {
+    prevBtn?.removeEventListener("click", onPrev);
+    nextBtn?.removeEventListener("click", onNext);
+    stageEl.removeEventListener("pointerdown", onDown);
+    window.removeEventListener("pointermove", onMove);
+    window.removeEventListener("pointerup", onUp);
+    window.removeEventListener("resize", onResize);
+  };
+}
+
+/**
+ * Quiet optional two-note chime for explicit user-enabled status alerts (never autoplays).
+ */
+export function playSoftStatusChime() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+    [523.25, 659.25].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now + i * 0.11);
+      gain.gain.setValueAtTime(0.06, now + i * 0.11);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.24);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + i * 0.11);
+      osc.stop(now + i * 0.11 + 0.26);
+    });
+  } catch {}
+}
