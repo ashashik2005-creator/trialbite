@@ -56,3 +56,23 @@ All dish and restaurant banner images in `frontend/assets/images/` are compresse
 | `banner-10.webp` | cozy coffee shop latte | nameless 3791 | https://unsplash.com/photos/a-cup-of-coffee-with-latte-art-on-a-saucer-5nYLHK68TLM | 8.5 KB |
 | `banner-11.webp` | ice cream dessert table | Jeswin Thomas | https://unsplash.com/photos/ice-cream-in-blue-and-white-ice-cream-cup-ilP7bOvodUQ | 21.2 KB |
 | `banner-12.webp` | fresh smoothies fruit drinks | Doug Bagg | https://unsplash.com/photos/clear-cup-with-straw-on-beige-wooden-surface-1Add_A_10Lw | 10.4 KB |
+| `hero-burger.webp` | double smash cheeseburger hero | TrailBite Studio (Original) | Local Asset | 102.1 KB |
+| `auth-feast.webp` | Bengaluru handi feast showcase | TrailBite Studio (Original) | Local Asset | 101.5 KB |
+| `dish-garlic-naan.webp` | blistered butter garlic naan | TrailBite Studio (Original) | Local Asset | 82.3 KB |
+| `dish-dal-makhani.webp` | copper handi dal makhani | TrailBite Studio (Original) | Local Asset | 71.1 KB |
+| `dish-momos.webp` | steamed bamboo momos platter | TrailBite Studio (Original) | Local Asset | 71.6 KB |
+| `dish-manchurian.webp` | crispy gobi manchurian bowl | TrailBite Studio (Original) | Local Asset | 95.3 KB |
+| `dish-garlic-bread.webp` | cheesy sourdough garlic breadsticks | TrailBite Studio (Original) | Local Asset | 115.0 KB |
+| `dish-kerala-curry.webp` | Kerala coconut curry & appam | TrailBite Studio (Original) | Local Asset | 91.4 KB |
+| `dish-rasmalai.webp` | kesar rasmalai with rose petals | TrailBite Studio (Original) | Local Asset | 62.5 KB |
+| `dish-jalebi-rabri.webp` | crispy jalebi with kulhad rabri | TrailBite Studio (Original) | Local Asset | 88.5 KB |
+| `dish-tiramisu.webp` | espresso cocoa tiramisu | TrailBite Studio (Original) | Local Asset | 65.7 KB |
+| `dish-choco-shake.webp` | Belgian dark chocolate shake | TrailBite Studio (Original) | Local Asset | 43.2 KB |
+| `dish-iced-tea.webp` | citrus mint iced tea | Mae Mu | https://unsplash.com/photos/kbch-i63YTg | 32.1 KB |
+| `dish-tomato-soup.webp` | roasted tomato herb soup | Kasia Derenda | https://unsplash.com/photos/8q13bAl89uQ | 32.1 KB |
+| `dish-mutton-curry.webp` | slow-cooked spiced meat curry | Sanket Shah | https://unsplash.com/photos/eEWlcfydzQ4 | 112.3 KB |
+| `dish-brownie.webp` | dark chocolate brownie sundae | Junel Mujar | https://unsplash.com/photos/Wq0tcKzIa0M | 44.0 KB |
+| `dish-bisi-bele-bath.webp` | spiced lentil rice bowl | Mario Raj | https://unsplash.com/photos/shQwbFhz5tI | 58.1 KB |
+| `dish-kheer-payasam.webp` | vermicelli milk payasam kheer | Adil Murshed | https://unsplash.com/photos/9Gm-wNAaWzg | 37.9 KB |
+| `dish-cheesecake.webp` | baked Basque cheesecake slice | kimia kazemi | https://unsplash.com/photos/KoYk0JGAk3E | 18.5 KB |
+| `dish-buttermilk-chaas.webp` | spiced masala buttermilk chaas | Nithyasrm (CC BY-SA 4.0) | https://commons.wikimedia.org/wiki/File:Masala_chaas.JPG | 60.0 KB |

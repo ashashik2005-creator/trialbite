@@ -2,14 +2,7 @@
  * Missing-Photo Placeholder Guard for dishes awaiting replacement photography.
  */
 
-export const MISSING_DISH_IMAGE_PATHS = new Set([
-  "/assets/images/dish-garlic-naan.webp",
-  "/assets/images/dish-dal-makhani.webp",
-  "/assets/images/dish-momos.webp",
-  "/assets/images/dish-manchurian.webp",
-  "/assets/images/dish-garlic-bread.webp",
-  "/assets/images/dish-kerala-curry.webp",
-]);
+export const MISSING_DISH_IMAGE_PATHS = new Set([]);
 
 export function renderMissingPhotoPlaceholder(label = "Fresh dish photo coming soon") {
   return `

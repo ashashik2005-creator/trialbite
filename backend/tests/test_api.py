@@ -1742,7 +1742,7 @@ def test_frontend_esm_modules_and_preview_routes():
 
             html_res = await client.get("/")
             assert 'data-theme="dark"' in html_res.text
-            assert 'content="#2A1220"' in html_res.text
+            assert 'content="#0B0E14"' in html_res.text
             assert 'localStorage.removeItem("trailbite_theme")' in html_res.text
             assert "themeToggleBtn" not in html_res.text
             assert "prefers-color-scheme: light" not in html_res.text
@@ -1753,8 +1753,8 @@ def test_frontend_esm_modules_and_preview_routes():
             manifest_res = await client.get("/assets/manifest.webmanifest")
             assert manifest_res.status_code == 200
             manifest = manifest_res.json()
-            assert manifest["background_color"].upper() == "#2A1220"
-            assert manifest["theme_color"].upper() == "#2A1220"
+            assert manifest["background_color"].upper() == "#0B0E14"
+            assert manifest["theme_color"].upper() == "#0B0E14"
             assert manifest["icons"] == []
 
             theme_res = await client.get("/css/theme.css")

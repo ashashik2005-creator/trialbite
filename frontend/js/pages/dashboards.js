@@ -57,9 +57,15 @@ export async function renderRestaurantDashboard(root) {
         Kitchens can mark <strong>Accepted</strong> and <strong>Preparing</strong>. Pickup &amp; delivery steps are handled by the assigned rider.
       </p>
 
+      <div class="tb-kpi-grid" style="margin-bottom:1.75rem;">
+        <div class="tb-kpi-tile tb-glass-card"><span class="eyebrow">INCOMING QUEUE</span><div class="tb-kpi-val" id="restKpiPlaced">0</div></div>
+        <div class="tb-kpi-tile tb-glass-card"><span class="eyebrow">PREPARING</span><div class="tb-kpi-val" id="restKpiPrep">0</div></div>
+        <div class="tb-kpi-tile tb-glass-card"><span class="eyebrow">TOTAL ACTIVE</span><div class="tb-kpi-val" id="restKpiTotal">0</div></div>
+      </div>
+
       <div id="restOrdersGrid" class="grid-2" style="margin-bottom:2.5rem;"><p class="text-muted">Loading orders…</p></div>
 
-      <div class="card">
+      <div class="card tb-glass-card">
         <p class="eyebrow">ADD DISH TO MY KITCHEN</p>
         <form id="addDishForm" class="grid-3">
           <div>
@@ -91,14 +97,21 @@ export async function renderRestaurantDashboard(root) {
     try {
       const data = await apiFetch("/api/orders");
       const orders = data.orders || [];
+      const kp1 = document.getElementById("restKpiPlaced");
+      const kp2 = document.getElementById("restKpiPrep");
+      const kp3 = document.getElementById("restKpiTotal");
+      if (kp1) kp1.textContent = String(orders.filter((o) => o.status === "Placed").length);
+      if (kp2) kp2.textContent = String(orders.filter((o) => ["Accepted", "Preparing"].includes(o.status)).length);
+      if (kp3) kp3.textContent = String(orders.length);
+
       if (!orders.length) {
-        grid.innerHTML = `<div class="card"><p class="text-muted" style="margin:0;">No kitchen orders right now.</p></div>`;
+        grid.innerHTML = `<div class="card tb-glass-card"><p class="text-muted" style="margin:0;">No kitchen orders right now.</p></div>`;
         return;
       }
       grid.innerHTML = orders
         .map(
           (o) => `
-        <article class="card">
+        <article class="card tb-glass-card tilt-card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
             <span class="mono" style="font-weight:700;">${escapeHtml(o.order_code)}</span>
             <span class="status-badge active">${escapeHtml(o.status)}</span>
@@ -222,10 +235,16 @@ export async function renderDeliveryDashboard(root) {
         </div>
       </div>
 
-      <h2 style="font-family:'Instrument Serif',serif;font-size:2rem;margin-top:0;">My Active Deliveries</h2>
+      <div class="tb-kpi-grid" style="margin-bottom:2rem;">
+        <div class="tb-kpi-tile tb-glass-card"><span class="eyebrow">LIVE DISPATCH</span><div class="tb-kpi-val" id="drvActiveCnt">0</div></div>
+        <div class="tb-kpi-tile tb-glass-card"><span class="eyebrow">OPEN PICKUPS</span><div class="tb-kpi-val" id="drvQueueCnt">0</div></div>
+        <div class="tb-kpi-tile tb-glass-card"><span class="eyebrow">GPS STATUS</span><div style="font-weight:700;margin-top:6px;"><span class="tb-live-dot"></span>Ready</div></div>
+      </div>
+
+      <h2 style="font-family:var(--font-serif);font-size:2rem;margin-top:0;">My Active Deliveries</h2>
       <div id="myDeliveriesGrid" class="grid-2" style="margin-bottom:2.25rem;"><p class="text-muted">Loading…</p></div>
 
-      <h2 style="font-family:'Instrument Serif',serif;font-size:2rem;">Available Dispatch Queue (Min-Heap Priority)</h2>
+      <h2 style="font-family:var(--font-serif);font-size:2rem;">Available Dispatch Queue</h2>
       <div id="availDeliveriesGrid" class="grid-2"><p class="text-muted">Loading…</p></div>
     </div>
   `;
@@ -247,6 +266,8 @@ export async function renderDeliveryDashboard(root) {
       ]);
 
       const myOrders = myRes.orders || [];
+      const activeCntEl = document.getElementById("drvActiveCnt");
+      if (activeCntEl) activeCntEl.textContent = String(myOrders.length);
       myGrid.innerHTML = myOrders.length
         ? myOrders
             .map((o, idx) => {
@@ -257,7 +278,7 @@ export async function renderDeliveryDashboard(root) {
               };
               const nextState = nextMap[o.status];
               return `
-                <article class="card">
+                <article class="card tb-glass-card tilt-card">
                   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
                     <span class="mono" style="font-weight:700;">${escapeHtml(o.order_code)}</span>
                     <span class="status-badge active">${escapeHtml(o.status)}</span>
@@ -364,11 +385,13 @@ export async function renderDeliveryDashboard(root) {
       });
 
       const availOrders = availRes.orders || [];
+      const qCntEl = document.getElementById("drvQueueCnt");
+      if (qCntEl) qCntEl.textContent = String(availOrders.length);
       availGrid.innerHTML = availOrders.length
         ? availOrders
             .map(
               (o) => `
-          <article class="card">
+          <article class="card tb-glass-card tilt-card">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
               <span class="mono" style="font-weight:700;">${escapeHtml(o.order_code)}</span>
               <span class="status-badge">${escapeHtml(o.status)}</span>
@@ -379,12 +402,12 @@ export async function renderDeliveryDashboard(root) {
               }
             </p>
             <button class="btn btn-primary btn-sm" type="button" data-claim-order="${escapeHtml(o.id)}">
-              Claim Delivery (Atomic)
+              Accept Delivery
             </button>
           </article>`
             )
             .join("")
-        : `<div class="card"><p class="text-muted" style="margin:0;">No unassigned Accepted/Preparing orders right now.</p></div>`;
+        : `<div class="card tb-glass-card"><p class="text-muted" style="margin:0;">No unassigned Accepted/Preparing orders right now.</p></div>`;
 
       availGrid.querySelectorAll("[data-claim-order]").forEach((btn) => {
         btn.addEventListener("click", async () => {
@@ -392,7 +415,7 @@ export async function renderDeliveryDashboard(root) {
             await apiFetch(`/api/driver/orders/${btn.getAttribute("data-claim-order")}/accept`, {
               method: "POST",
             });
-            showToast("Order claimed atomically!", "success");
+            showToast("Delivery accepted!", "success");
             loadAll();
           } catch (err) {
             showToast(err.message, "error");
@@ -434,7 +457,7 @@ export async function renderAdminDashboard(root) {
       <p class="eyebrow">ADMINISTRATION &amp; AUDIT</p>
       <div class="section-header">
         <h1 class="section-title">Operations <span class="italic-accent">control</span></h1>
-        <span id="adminHashCount" class="status-badge mono">HashMap: …</span>
+        <span id="adminHashCount" class="status-badge mono">Active Orders: …</span>
       </div>
 
       <div class="card" style="margin-bottom:2rem;">
@@ -526,7 +549,7 @@ export async function renderAdminDashboard(root) {
         apiFetch("/api/admin/coupons"),
       ]);
       document.getElementById("adminHashCount").textContent =
-        `Active HashMap: ${ordRes.active_hashmap_count}`;
+        `Active Orders: ${ordRes.active_hashmap_count}`;
 
       const orders = ordRes.orders || [];
       document.getElementById("ovOrderId").innerHTML = orders

@@ -95,6 +95,7 @@ export function renderRestaurantCard(r) {
               : ""
           }
           ${r.offer_tag ? `<span class="offer-ribbon">${escapeHtml(r.offer_tag)}</span>` : ""}
+          <span class="eta-media-pill">${escapeHtml(etaText)}</span>
           ${(r.is_seeded_catalogue || r.is_sample) && isDemoMode() ? `<span class="closed-pill" style="background:var(--band-contrast-bg);">Sample</span>` : ""}
           ${r.is_open === false ? `<span class="closed-pill">Closed</span>` : ""}
         </div>
@@ -120,8 +121,8 @@ export function getStatusIconSVG(status, isCurrent = false) {
   const cls = isCurrent ? "status-icon-pulse" : "";
   const icons = {
     Placed: `<svg class="${cls}" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="12" y2="16"/></svg>`,
-    Accepted: `<svg class="${cls}" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5 5.5-5.5"/></svg>`,
-    Preparing: `<svg class="${cls}" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 14h12a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M16 14h5"/><path d="M8 9c0-1.5 1-2 1-3.5M12 9c0-1.5 1-2 1-3.5"/></svg>`,
+    Accepted: `<svg class="${cls}" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path data-draw-path d="M8 12.5l2.5 2.5 5.5-5.5"/></svg>`,
+    Preparing: `<svg class="${cls}" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 14h12a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M16 14h5"/><path class="tb-steam-line" d="M8 9c0-1.5 1-2 1-3.5M12 9c0-1.5 1-2 1-3.5"/></svg>`,
     "Picked Up": `<svg class="${cls}" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>`,
     "Out for Delivery": `<svg class="${cls}" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/><path d="M6.5 15L10 9h4l2 4h2"/><rect x="4" y="6" width="5" height="4" rx="1"/></svg>`,
     Delivered: `<svg class="${cls}" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--fresh-text)" stroke-width="2.2" aria-hidden="true"><path d="M12 2l2.4 4.8L20 7.6l-4 3.9.9 5.5L12 14.4 7.1 17l.9-5.5-4-3.9 5.6-.8z"/></svg>`,
@@ -131,8 +132,10 @@ export function getStatusIconSVG(status, isCurrent = false) {
 }
 
 let drawerCouponValidation = null;
+let lastCartNavigate = () => {};
 
 export async function renderCartDrawer(navigate) {
+  if (typeof navigate === "function") lastCartNavigate = navigate;
   const cart = getCart();
   const baseTotals = getCartTotals();
 
@@ -158,7 +161,9 @@ export async function renderCartDrawer(navigate) {
 
   const body = document.getElementById("cartDrawerBody");
   const footer = document.getElementById("cartDrawerFooter");
+  const drawer = document.getElementById("cartDrawer");
   if (!body || !footer) return;
+  if (drawer && drawer.classList.contains("hidden")) return;
 
   if (cart.items.length === 0) {
     drawerCouponValidation = null;
@@ -211,8 +216,23 @@ export async function renderCartDrawer(navigate) {
   }
 
   const bill = drawerCouponValidation?.bill || getCartTotals();
+  const freeGoal = 299;
+  const subVal = Number(bill.subtotal || 0);
+  const freePct = Math.min(100, Math.round((subVal / freeGoal) * 100));
+  const remForFree = Math.max(0, Math.ceil(freeGoal - subVal));
 
   body.innerHTML = `
+    <div class="tb-free-del-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:0.8rem;">
+        <span>${
+          remForFree > 0
+            ? `Add <strong>${formatINR(remForFree)}</strong> more to unlock <strong>FREEDEL</strong>`
+            : `<strong style="color:var(--fresh-text);">Free delivery unlocked!</strong> Apply <code>FREEDEL</code>`
+        }</span>
+        <span class="mono text-muted">${freePct}%</span>
+      </div>
+      <div class="tb-free-del-bar"><div class="tb-free-del-fill" style="width:${freePct}%;"></div></div>
+    </div>
     <p class="eyebrow">From ${escapeHtml(cart.restaurant_name)}</p>
     ${cart.items
       .map((item) => {
@@ -419,7 +439,7 @@ export async function renderCartDrawer(navigate) {
 
   document.getElementById("drawerCheckoutBtn")?.addEventListener("click", () => {
     closeCartDrawer();
-    navigate("/checkout");
+    lastCartNavigate("/checkout");
   });
 }
 
@@ -431,12 +451,15 @@ export function openCartDrawer() {
   lastFocusBeforeOverlay = document.activeElement;
   drawer.classList.remove("hidden");
   drawer.setAttribute("aria-hidden", "false");
+  requestAnimationFrame(() => drawer.classList.add("is-open"));
+  renderCartDrawer(lastCartNavigate);
   document.getElementById("cartCloseBtn")?.focus();
 }
 
 export function closeCartDrawer() {
   const drawer = document.getElementById("cartDrawer");
   if (!drawer || drawer.classList.contains("hidden")) return;
+  drawer.classList.remove("is-open");
   drawer.classList.add("hidden");
   drawer.setAttribute("aria-hidden", "true");
   lastFocusBeforeOverlay?.focus?.();
@@ -451,7 +474,7 @@ export function initNavbarAndOverlays(navigate) {
   document.documentElement.style.colorScheme = "dark";
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
-    metaTheme.setAttribute("content", "#2A1220");
+    metaTheme.setAttribute("content", "#0B0E14");
   }
 
   document.getElementById("cartBtn")?.addEventListener("click", openCartDrawer);
@@ -465,6 +488,7 @@ export function initNavbarAndOverlays(navigate) {
   const closeBtn = document.getElementById("menuCloseBtn");
   const closeMenu = () => {
     if (!menuOverlay || menuOverlay.classList.contains("hidden")) return;
+    menuOverlay.classList.remove("is-open");
     menuOverlay.classList.add("hidden");
     menuOverlay.setAttribute("aria-hidden", "true");
     openBtn?.setAttribute("aria-expanded", "false");
@@ -474,6 +498,7 @@ export function initNavbarAndOverlays(navigate) {
     menuOverlay?.classList.remove("hidden");
     menuOverlay?.setAttribute("aria-hidden", "false");
     openBtn?.setAttribute("aria-expanded", "true");
+    requestAnimationFrame(() => menuOverlay?.classList.add("is-open"));
     closeBtn?.focus();
   });
   closeBtn?.addEventListener("click", closeMenu);

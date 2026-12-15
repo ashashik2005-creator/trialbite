@@ -11,20 +11,20 @@ import { renderMissingPhotoPlaceholder } from "/js/components/logo.js";
 import { showToast } from "/js/components/ui.js";
 
 const SWATCHES = [
-  { name: "Page Base", varName: "--bg-page", textVar: "--text-main", note: "#2A1220 Dark Jamun" },
-  { name: "Card Surface", varName: "--bg-surface", textVar: "--text-main", note: "#3A1B2E Surface" },
-  { name: "Raised Input", varName: "--bg-raised", textVar: "--text-main", note: "#4A243B Elevated" },
-  { name: "Contrast Band", varName: "--band-contrast-bg", textVar: "--band-contrast-text", note: "#170A12 Deep Jamun" },
-  { name: "Primary Action", varName: "--color-primary", textVar: "--text-on-ember", note: "#B62A46 · 6.16:1 with #FFFFFF" },
-  { name: "Accent Jaggery", varName: "--color-accent", textVar: "--text-on-saffron", note: "#E7A94B · 9.35:1 with #170A12" },
-  { name: "Link / Highlight", varName: "--link-text", textVar: "--bg-surface", note: "#EA7389 · 5.31:1 on #3A1B2E" },
-  { name: "Fresh Herb", varName: "--fresh-text", textVar: "--bg-surface", note: "#9CC27A · 7.57:1 on #3A1B2E" },
-  { name: "Muted Text", varName: "--text-muted", textVar: "--bg-surface", note: "#DBBFCF · 8.99:1 on #3A1B2E" },
-  { name: "Error Text", varName: "--error-text", textVar: "--bg-surface", note: "#FF949E · High-contrast rose" },
+  { name: "Page Base", varName: "--bg-page", textVar: "--text-main", note: "#0B0E14 Obsidian Night" },
+  { name: "Card Surface", varName: "--bg-surface", textVar: "--text-main", note: "#111622 Slate Surface" },
+  { name: "Raised Input", varName: "--bg-raised", textVar: "--text-main", note: "#182032 Elevated" },
+  { name: "Contrast Band", varName: "--band-contrast-bg", textVar: "--band-contrast-text", note: "#05070B Deep Obsidian" },
+  { name: "Primary Action", varName: "--color-primary", textVar: "--text-on-ember", note: "#115FD9 · 5.37:1 with #FFFFFF" },
+  { name: "Accent Cobalt", varName: "--color-accent", textVar: "--text-on-saffron", note: "#60A5FA · 8.35:1 with #05070B" },
+  { name: "Link / Highlight", varName: "--link-text", textVar: "--bg-surface", note: "#60A5FA · 7.35:1 on #111622" },
+  { name: "Fresh Herb", varName: "--fresh-text", textVar: "--bg-surface", note: "#4ADE80 · 9.64:1 on #111622" },
+  { name: "Muted Text", varName: "--text-muted", textVar: "--bg-surface", note: "#9CA8BD · 7.10:1 on #111622" },
+  { name: "Error Text", varName: "--error-text", textVar: "--bg-surface", note: "#FCA5A5 · High-contrast coral" },
 ];
 
 export function renderStyleGuidePage(root) {
-  document.title = "TrailBite — Dark Jamun Style Guide (Dev Only)";
+  document.title = "TrailBite — Midnight Obsidian Style Guide (Dev Only)";
 
   const renderAll = () => {
     const isHighContrast = document.documentElement.getAttribute("data-contrast") === "high";
@@ -37,10 +37,10 @@ export function renderStyleGuidePage(root) {
             <div>
               <p class="eyebrow" style="margin:0 0 6px;">Step 1 · Development Style Guide (Dark Only)</p>
               <h1 class="style-title" style="font-family:var(--font-serif);">
-                Dark <span class="italic-accent">Jamun</span> System
+                Midnight <span class="italic-accent">Obsidian</span> System
               </h1>
               <p class="text-muted" style="margin:0;">
-                Always-dark Jamun tokens strictly in <code>frontend/css/theme.css</code> · Zero glow blobs · Active contrast: <strong>${isHighContrast ? "High Contrast" : "Standard"}</strong>.
+                Obsidian &amp; Cobalt studio tokens strictly in <code>frontend/css/theme.css</code> · Active contrast: <strong>${isHighContrast ? "High Contrast" : "Standard"}</strong>.
               </p>
             </div>
             <div style="display:flex;gap:var(--space-2);flex-wrap:wrap;align-items:center;">
@@ -51,7 +51,7 @@ export function renderStyleGuidePage(root) {
 
           <!-- 1. PALETTE & CONTRAST TOKENS -->
           <section class="style-section-card">
-            <h2>01. Palette <span class="italic-accent">Tokens</span> (Dark Jamun)</h2>
+            <h2>01. Palette <span class="italic-accent">Tokens</span> (Obsidian &amp; Cobalt)</h2>
             <div class="style-swatch-grid">
               ${SWATCHES.map(
                 (s) => `
@@ -73,15 +73,15 @@ export function renderStyleGuidePage(root) {
             <h2>02. Wordmark <span class="italic-accent">Treatment</span></h2>
             <div class="grid-3" style="margin-top:var(--space-3);">
               <div class="card" style="background:var(--bg-page);display:grid;gap:var(--space-2);">
-                <span class="eyebrow">Jamun Base (#2A1220)</span>
+                <span class="eyebrow">Obsidian Base (#0B0E14)</span>
                 <span class="tb-wordmark" style="font-size:1.75rem;">Trail<em class="italic-accent" style="color:var(--color-accent);">Bite</em></span>
               </div>
               <div class="card" style="background:var(--band-contrast-bg);color:var(--band-contrast-text);display:grid;gap:var(--space-2);">
-                <span class="eyebrow" style="color:var(--band-contrast-accent);">Deep Jamun Band (#170A12)</span>
+                <span class="eyebrow" style="color:var(--band-contrast-accent);">Deep Obsidian Band (#05070B)</span>
                 <span class="tb-wordmark" style="font-size:1.75rem;">Trail<em class="italic-accent" style="color:var(--color-accent);">Bite</em></span>
               </div>
               <div class="card" style="background:var(--bg-raised);color:var(--text-main);display:grid;gap:var(--space-2);">
-                <span class="eyebrow" style="color:var(--color-accent);">Raised Input (#4A243B)</span>
+                <span class="eyebrow" style="color:var(--color-accent);">Raised Input (#182032)</span>
                 <span class="tb-wordmark" style="font-size:1.75rem;">Trail<em class="italic-accent" style="color:var(--link-text);">Bite</em></span>
               </div>
             </div>

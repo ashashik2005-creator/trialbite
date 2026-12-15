@@ -76,6 +76,26 @@ async def autocomplete_search(
     }
 
 
+CUISINE_IMAGE_MAP: dict[str, str] = {
+    "South Indian Tiffin": "/assets/images/dish-masala-dosa.webp",
+    "Cafe & Coffee": "/assets/images/dish-cappuccino.webp",
+    "Street Food": "/assets/images/dish-pani-puri.webp",
+    "Dum Biryani": "/assets/images/dish-dum-biryani.webp",
+    "Mughlai": "/assets/images/dish-kebab-platter.webp",
+    "North Indian": "/assets/images/dish-dal-makhani.webp",
+    "Andhra Meals": "/assets/images/dish-andhra-thali.webp",
+    "Kerala": "/assets/images/dish-kerala-curry.webp",
+    "Rolls & Wraps": "/assets/images/dish-kathi-roll.webp",
+    "Chinese": "/assets/images/dish-momos.webp",
+    "Healthy Bowls": "/assets/images/dish-buddha-bowl.webp",
+    "Italian Pizza & Pasta": "/assets/images/dish-margherita-pizza.webp",
+    "Burgers": "/assets/images/dish-smash-burger.webp",
+    "Desserts & Ice Cream": "/assets/images/dish-rasmalai.webp",
+    "Bakery": "/assets/images/dish-croissant-bakery.webp",
+    "Juices & Shakes": "/assets/images/dish-mango-shake.webp",
+}
+
+
 @router.get("/catalogue/highlights")
 async def get_catalogue_highlights(
     current_user: dict = Depends(get_current_user),
@@ -93,12 +113,16 @@ async def get_catalogue_highlights(
     quick_delivery = sorted(open_rests, key=lambda r: (int(r.get("delivery_time_mins", 30)), -float(r.get("rating", 0))))[:8]
     offers_for_you = [r for r in open_rests if r.get("offer_tag")][:8]
 
-    # Unique cuisines with counts & banner
+    # Unique cuisines with counts & dedicated signature dish photography
     cuisine_map: dict[str, dict] = {}
     for r in restaurants:
         for c in (r.get("cuisines") or ([r["category"]] if r.get("category") else [])):
             if c not in cuisine_map:
-                cuisine_map[c] = {"name": c, "count": 0, "image_url": r.get("image_url", "")}
+                cuisine_map[c] = {
+                    "name": c,
+                    "count": 0,
+                    "image_url": CUISINE_IMAGE_MAP.get(c) or r.get("image_url", ""),
+                }
             cuisine_map[c]["count"] += 1
 
     # Trending bestseller dishes (from non-sample pool in live mode)

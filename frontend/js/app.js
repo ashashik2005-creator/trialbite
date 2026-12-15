@@ -11,7 +11,16 @@ import {
   logout,
   setAuth,
 } from "/js/api.js";
-import { runScooterPreloader, triggerRouteCurtain } from "/js/animations/effects.js";
+import {
+  attachInteractiveMotion,
+  initKineticHeadlines,
+  initNavbarScrollFX,
+  initParallaxLayers,
+  initScrollDrawPaths,
+  initScrollProgressBar,
+  runScooterPreloader,
+  triggerRouteCurtain,
+} from "/js/animations/effects.js";
 import { initNavbarAndOverlays } from "/js/components/ui.js";
 import { renderHomePage } from "/js/pages/home.js";
 import {
@@ -62,6 +71,8 @@ const PUBLIC_PATHS = new Set([
 
 const appView = document.getElementById("appView");
 let activeCleanup = null;
+let routeDrawCleanup = null;
+let routeParallaxCleanup = null;
 
 function roleHomePath(role) {
   if (role === "restaurant") return "/dashboard/restaurant";
@@ -81,6 +92,14 @@ function isSignedIn() {
 }
 
 export async function navigate(path, pushState = true) {
+  if (typeof routeDrawCleanup === "function") {
+    routeDrawCleanup();
+    routeDrawCleanup = null;
+  }
+  if (typeof routeParallaxCleanup === "function") {
+    routeParallaxCleanup();
+    routeParallaxCleanup = null;
+  }
   if (typeof activeCleanup === "function") {
     activeCleanup();
     activeCleanup = null;
@@ -183,6 +202,13 @@ export async function navigate(path, pushState = true) {
         </div>
       </div>`;
   }
+
+  // Smooth SPA transition without full-screen blink or synchronous reflow
+  if (appView) {
+    attachInteractiveMotion(appView);
+    routeDrawCleanup = initScrollDrawPaths(appView);
+    routeParallaxCleanup = initParallaxLayers(appView);
+  }
 }
 
 document.addEventListener("click", (e) => {
@@ -205,6 +231,8 @@ window.addEventListener("trailbite:session-expired", () => {
 async function bootstrap() {
   runScooterPreloader();
   initNavbarAndOverlays(navigate);
+  initNavbarScrollFX();
+  initScrollProgressBar();
 
   // Keep existing session signed in across reloads until JWT expires
   const token = getToken();

@@ -10,10 +10,12 @@ import { addToCart, apiFetch, escapeHtml, formatINR, formatRatingText, getSelect
 import {
   animateCounters,
   attachInteractiveMotion,
+  enableRailScroll,
   flyToCart,
   initCurvedDishWheel,
   initDotMatrixShowcase,
   initHeroSpiceParticles,
+  initScrollProgressBar,
   initWordReveal,
 } from "/js/animations/effects.js";
 import { initHero3DBurger } from "/js/animations/hero3d.js";
@@ -45,52 +47,51 @@ export async function renderHomePage(root, navigate) {
       <div class="container">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:var(--space-3);">
           <button id="homeDeliverToBtn" type="button" class="btn btn-outline btn-sm" style="color:var(--color-hero-cream);border-color:rgba(246,235,217,0.28);max-width:100%;">
-            📍 <span id="homeDeliverToText">Choose Bengaluru delivery address…</span> ▾
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span id="homeDeliverToText">Choose Bengaluru delivery address…</span> ▾
           </button>
           <a href="/profile" data-link class="mono" style="font-size:0.78rem;color:var(--color-saffron);text-decoration:underline;">Manage saved addresses</a>
         </div>
         <div class="hero-grid">
           <div>
-            <p class="eyebrow" style="color:var(--color-saffron);">BENGALURU · FRESH LOCAL KITCHENS</p>
-            <div class="tb-hero-wordmark" aria-hidden="true">Trail<span>Bite</span></div>
-            <h1 class="tb-mixed-headline">
+            <p class="eyebrow tb-hero-stagger" style="color:var(--color-saffron);animation-delay:0ms;">BENGALURU · FRESH LOCAL KITCHENS</p>
+            <div class="tb-hero-wordmark tb-hero-stagger" data-parallax-speed="-0.05" style="animation-delay:60ms;" aria-hidden="true">Trail<span>Bite</span></div>
+            <h1 class="tb-mixed-headline tb-hero-stagger" style="animation-delay:120ms;">
               FRESHLY COOKED MEALS,<br />
               <span class="italic-serif">delivered live.</span>
             </h1>
-            <p class="hero-sub">
+            <p class="hero-sub tb-hero-stagger" style="animation-delay:180ms;">
               From Indiranagar grills to Koramangala curry houses — explore nearby kitchens,
               order in ₹ INR, and follow your rider on the map.
             </p>
-            <div class="hero-ctas">
+            <div class="hero-ctas tb-hero-stagger" style="animation-delay:240ms;">
               <a href="/restaurants" data-link class="btn btn-primary">Order now →</a>
               <a href="/orders" data-link class="btn btn-outline" style="color:var(--color-hero-cream);border-color:rgba(246,235,217,0.28);">Track an order</a>
             </div>
           </div>
 
-          <div id="hero3dStage" class="hero-3d-stage" aria-label="Layered burger illustration">
-            <svg class="burger-svg-fallback" viewBox="0 0 220 210" fill="none" aria-hidden="true">
-              <g class="burger-layer" data-shift="-18">
-                <path d="M35 80 C35 35, 185 35, 185 80 Z" fill="#D99B52" />
-                <circle cx="80" cy="56" r="3" fill="#FAF6F0" />
-                <circle cx="112" cy="48" r="3" fill="#FAF6F0" />
-                <circle cx="142" cy="58" r="3" fill="#FAF6F0" />
-              </g>
-              <g class="burger-layer" data-shift="-8">
-                <path d="M30 92 Q60 82 90 92 T150 92 T192 92 L188 103 L32 103 Z" fill="#5DA271" />
-              </g>
-              <g class="burger-layer" data-shift="0">
-                <rect x="38" y="103" width="144" height="14" rx="5" fill="#C93B2B" />
-              </g>
-              <g class="burger-layer" data-shift="8">
-                <polygon points="36,117 184,117 166,131 110,121 54,131" fill="#F4A236" />
-              </g>
-              <g class="burger-layer" data-shift="14">
-                <rect x="34" y="124" width="152" height="24" rx="10" fill="#4B2B1F" />
-              </g>
-              <g class="burger-layer" data-shift="22">
-                <path d="M38 152 H182 V168 C182 178 172 184 160 184 H60 C48 184 38 178 38 168 Z" fill="#D99B52" />
-              </g>
-            </svg>
+          <div id="hero3dStage" class="hero-3d-stage" aria-label="Fresh off the grill smashed cheeseburger">
+            <div class="hero-iso-backdrop" aria-hidden="true"></div>
+            <div class="hero-orbit-ring" aria-hidden="true"></div>
+            <canvas class="hero-steam-canvas" aria-hidden="true"></canvas>
+            <div class="hero-photo-frame">
+              <img
+                src="/assets/images/hero-burger.webp"
+                alt="Double smashed cheeseburger with melted cheddar on toasted brioche"
+                class="hero-burger-photo tb-food-photo"
+                loading="eager"
+                decoding="async"
+                fetchpriority="high"
+              />
+              <div class="hero-rim-sheen" aria-hidden="true"></div>
+              <div class="hero-photo-vignette" aria-hidden="true"></div>
+            </div>
+            <div class="hero-stage-caption">
+              <span class="hero-stage-kicker">House Signature</span>
+              <span class="hero-stage-title">Double Ember Smash</span>
+            </div>
+            <div class="hero-stage-pill" aria-hidden="true">18–24 mins · Hot &amp; Crisp</div>
+            <div class="hero-stage-rating-badge" aria-hidden="true">4.8 ★ · Wood-Fired</div>
           </div>
         </div>
 
@@ -111,7 +112,11 @@ export async function renderHomePage(root, navigate) {
               WHAT ARE YOU <span class="italic-serif">craving?</span>
             </h2>
           </div>
-          <a href="/restaurants" data-link class="btn btn-outline btn-sm">All 30 kitchens →</a>
+          <div class="rail-nav-group">
+            <button id="cuisinesPrev" class="rail-nav-btn" type="button" aria-label="Scroll cuisines left">←</button>
+            <button id="cuisinesNext" class="rail-nav-btn" type="button" aria-label="Scroll cuisines right">→</button>
+            <a href="/restaurants" data-link class="btn btn-outline btn-sm">All 30 kitchens →</a>
+          </div>
         </div>
         <div id="cuisinesRailSlot" class="horiz-rail" style="margin-bottom:var(--space-5);"></div>
 
@@ -120,6 +125,10 @@ export async function renderHomePage(root, navigate) {
             <p class="eyebrow">CURATED COLLECTIONS · 12 LISTS</p>
             <h2 class="section-title" style="font-size:1.95rem;">Handpicked <span class="italic-accent">for tonight</span></h2>
           </div>
+          <div class="rail-nav-group">
+            <button id="collectionsPrev" class="rail-nav-btn" type="button" aria-label="Scroll collections left">←</button>
+            <button id="collectionsNext" class="rail-nav-btn" type="button" aria-label="Scroll collections right">→</button>
+          </div>
         </div>
         <div id="collectionsRailSlot" class="horiz-rail" style="margin-bottom:var(--space-5);"></div>
 
@@ -127,6 +136,10 @@ export async function renderHomePage(root, navigate) {
           <div>
             <p class="eyebrow">DEALS &amp; COUPONS</p>
             <h2 class="section-title" style="font-size:1.95rem;">Offers <span class="italic-accent">for you</span></h2>
+          </div>
+          <div class="rail-nav-group">
+            <button id="offersPrev" class="rail-nav-btn" type="button" aria-label="Scroll offers left">←</button>
+            <button id="offersNext" class="rail-nav-btn" type="button" aria-label="Scroll offers right">→</button>
           </div>
         </div>
         <div id="offersRailSlot" class="horiz-rail"></div>
@@ -221,6 +234,13 @@ export async function renderHomePage(root, navigate) {
           <span class="tb-story-mark">cooked to order<sup>02</sup></span>, and
           <span class="tb-story-mark">tracked live<sup>03</sup></span> to your doorstep.
         </p>
+        <svg class="tb-story-trail-svg" viewBox="0 0 540 58" fill="none" aria-hidden="true">
+          <path class="tb-story-trail-base" d="M 16 40 C 110 8, 175 50, 270 28 C 365 6, 430 46, 524 18" />
+          <path class="tb-story-trail-draw" data-scroll-draw-path d="M 16 40 C 110 8, 175 50, 270 28 C 365 6, 430 46, 524 18" />
+          <circle cx="16" cy="40" r="5" fill="var(--band-contrast-accent)" />
+          <circle cx="270" cy="28" r="5" fill="var(--band-contrast-accent)" />
+          <circle cx="524" cy="18" r="6" fill="var(--color-primary)" stroke="var(--color-cream)" stroke-width="2" />
+        </svg>
       </div>
     </section>
 
@@ -337,7 +357,11 @@ export async function renderHomePage(root, navigate) {
 
   initHero3DBurger(document.getElementById("hero3dStage"));
   cleanups.push(initHeroSpiceParticles(document.getElementById("heroSpiceCanvas")));
+  cleanups.push(initScrollProgressBar());
   cleanups.push(initWordReveal(document.getElementById("homeStoryQuote"), document.getElementById("storyMarkerDot")));
+  cleanups.push(enableRailScroll(document.getElementById("cuisinesRailSlot"), document.getElementById("cuisinesPrev"), document.getElementById("cuisinesNext"), 340));
+  cleanups.push(enableRailScroll(document.getElementById("collectionsRailSlot"), document.getElementById("collectionsPrev"), document.getElementById("collectionsNext"), 300));
+  cleanups.push(enableRailScroll(document.getElementById("offersRailSlot"), document.getElementById("offersPrev"), document.getElementById("offersNext"), 300));
 
   const dotMatrix = initDotMatrixShowcase(document.getElementById("recipeDotCanvas"));
   cleanups.push(() => dotMatrix.destroy());
@@ -619,7 +643,7 @@ export async function renderHomePage(root, navigate) {
           return (res.length ? res : allTrending).slice(0, 8);
         };
 
-        const paletteSlices = ["#B62A46", "#3A1B2E", "#E7A94B", "#4A243B", "#C93553", "#170A12", "#8F223A", "#3A6B29"];
+        const paletteSlices = ["#115FD9", "#111622", "#60A5FA", "#182032", "#0E51BD", "#05070B", "#2563EB", "#1F8A5B"];
         const buildDiscGradient = (items) => {
           const step = 360 / items.length;
           return `conic-gradient(${items

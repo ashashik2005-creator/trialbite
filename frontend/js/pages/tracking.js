@@ -65,65 +65,65 @@ function renderStageSceneSVG(status) {
   if (status === "Placed") {
     return `
       <svg width="56" height="56" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-        <rect x="16" y="10" width="32" height="44" rx="5" fill="#3A1B2E" stroke="#E7A94B" stroke-width="2.2"/>
-        <path d="M24 23 H40 M24 31 H38 M24 39 H34" stroke="#FFEFD9" stroke-width="2.5" stroke-linecap="round"/>
-        <circle cx="46" cy="46" r="8" fill="#B62A46"/>
-        <path d="M43 46 L45.5 48.5 L50 43.5" stroke="#FFEFD9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="16" y="10" width="32" height="44" rx="5" fill="#111622" stroke="#60A5FA" stroke-width="2.2"/>
+        <path d="M24 23 H40 M24 31 H38 M24 39 H34" stroke="#F8FAFC" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="46" cy="46" r="8" fill="#115FD9"/>
+        <path d="M43 46 L45.5 48.5 L50 43.5" stroke="#F8FAFC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>`;
   }
   if (status === "Accepted") {
     return `
       <svg width="56" height="56" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-        <path d="M18 32 C12 24 22 14 32 18 C42 14 52 24 46 32 V42 H18 V32 Z" fill="#FFEFD9"/>
-        <rect x="18" y="42" width="28" height="7" rx="3" fill="#E7A94B"/>
-        <circle cx="47" cy="20" r="8" fill="#9CC27A"/>
-        <path d="M44 20 L46.2 22.4 L50.5 17.8" stroke="#170A12" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M18 32 C12 24 22 14 32 18 C42 14 52 24 46 32 V42 H18 V32 Z" fill="#F8FAFC"/>
+        <rect x="18" y="42" width="28" height="7" rx="3" fill="#60A5FA"/>
+        <circle cx="47" cy="20" r="8" fill="#4ADE80"/>
+        <path d="M44 20 L46.2 22.4 L50.5 17.8" stroke="#05070B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>`;
   }
   if (status === "Preparing") {
     return `
       <svg width="56" height="56" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-        <path class="tb-steam-line" d="M24 24 C22 18 27 16 25 11 M32 22 C30 16 35 14 33 9 M40 24 C38 18 43 16 41 11" stroke="#E7A94B" stroke-width="2.2" stroke-linecap="round"/>
-        <path d="M14 35 H46 C46 46 14 46 14 35 Z" fill="#B62A46" stroke="#FFEFD9" stroke-width="1.8"/>
-        <line x1="46" y1="36" x2="57" y2="31" stroke="#FFEFD9" stroke-width="3.2" stroke-linecap="round"/>
+        <path class="tb-steam-line" d="M24 24 C22 18 27 16 25 11 M32 22 C30 16 35 14 33 9 M40 24 C38 18 43 16 41 11" stroke="#60A5FA" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M14 35 H46 C46 46 14 46 14 35 Z" fill="#115FD9" stroke="#F8FAFC" stroke-width="1.8"/>
+        <line x1="46" y1="36" x2="57" y2="31" stroke="#F8FAFC" stroke-width="3.2" stroke-linecap="round"/>
       </svg>`;
   }
   if (status === "Picked Up") {
     return `
       <svg width="56" height="56" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-        <rect x="16" y="20" width="32" height="30" rx="5" fill="#E7A94B"/>
-        <path d="M25 20 V16 C25 12 39 12 39 16 V20" stroke="#FFEFD9" stroke-width="2.5" stroke-linecap="round"/>
-        <rect x="23" y="30" width="18" height="10" rx="3" fill="#2A1220"/>
-        <path d="M27 35 H37" stroke="#9CC27A" stroke-width="2.4" stroke-linecap="round"/>
+        <rect x="16" y="20" width="32" height="30" rx="5" fill="#60A5FA"/>
+        <path d="M25 20 V16 C25 12 39 12 39 16 V20" stroke="#F8FAFC" stroke-width="2.5" stroke-linecap="round"/>
+        <rect x="23" y="30" width="18" height="10" rx="3" fill="#0B0E14"/>
+        <path d="M27 35 H37" stroke="#4ADE80" stroke-width="2.4" stroke-linecap="round"/>
       </svg>`;
   }
   if (status === "Out for Delivery") {
     return `
       <svg width="56" height="56" viewBox="0 0 64 64" fill="none" aria-hidden="true">
         <g class="tb-skyline-track" opacity="0.45">
-          <rect x="6" y="20" width="10" height="22" fill="#DBBFCF"/>
-          <rect x="20" y="14" width="12" height="28" fill="#DBBFCF"/>
-          <rect x="38" y="22" width="10" height="20" fill="#DBBFCF"/>
-          <rect x="52" y="16" width="12" height="26" fill="#DBBFCF"/>
+          <rect x="6" y="20" width="10" height="22" fill="#9CA8BD"/>
+          <rect x="20" y="14" width="12" height="28" fill="#9CA8BD"/>
+          <rect x="38" y="22" width="10" height="20" fill="#9CA8BD"/>
+          <rect x="52" y="16" width="12" height="26" fill="#9CA8BD"/>
         </g>
-        <line x1="6" y1="48" x2="58" y2="48" stroke="#E7A94B" stroke-width="2" stroke-dasharray="5 5"/>
-        <circle cx="20" cy="43" r="5" fill="#170A12" stroke="#E7A94B" stroke-width="2.4"/>
-        <circle cx="44" cy="43" r="5" fill="#170A12" stroke="#E7A94B" stroke-width="2.4"/>
-        <rect x="14" y="27" width="14" height="10" rx="2.5" fill="#B62A46"/>
-        <path d="M28 40 H39 L43 32 L38 24" stroke="#FFEFD9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <line x1="6" y1="48" x2="58" y2="48" stroke="#60A5FA" stroke-width="2" stroke-dasharray="5 5"/>
+        <circle cx="20" cy="43" r="5" fill="#05070B" stroke="#60A5FA" stroke-width="2.4"/>
+        <circle cx="44" cy="43" r="5" fill="#05070B" stroke="#60A5FA" stroke-width="2.4"/>
+        <rect x="14" y="27" width="14" height="10" rx="2.5" fill="#115FD9"/>
+        <path d="M28 40 H39 L43 32 L38 24" stroke="#F8FAFC" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>`;
   }
   if (status === "Delivered") {
     return `
       <svg width="56" height="56" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-        <circle cx="32" cy="32" r="20" fill="#9CC27A"/>
-        <path d="M22 32 L29 39 L43 24" stroke="#170A12" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="32" cy="32" r="20" fill="var(--fresh-text)"/>
+        <path data-draw-path d="M22 32 L29 39 L43 24" stroke="var(--bg-deep)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>`;
   }
   return `
     <svg width="56" height="56" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-      <circle cx="32" cy="32" r="20" fill="#3A1B2E" stroke="#FF949E" stroke-width="2.4"/>
-      <path d="M24 24 L40 40 M40 24 L24 40" stroke="#FF949E" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="32" cy="32" r="20" fill="#111622" stroke="#FCA5A5" stroke-width="2.4"/>
+      <path d="M24 24 L40 40 M40 24 L24 40" stroke="#FCA5A5" stroke-width="3" stroke-linecap="round"/>
     </svg>`;
 }
 
@@ -152,10 +152,10 @@ function createScooterDivIcon(headingDeg = 0, isMoving = false) {
         ${isMoving ? `<span class="tb-scooter-ring"></span>` : ""}
         <div style="width:40px;height:40px;display:grid;place-items:center;transform:rotate(${Math.round(headingDeg)}deg);transition:transform 0.22s ease;">
           <svg viewBox="0 0 44 44" width="38" height="38" aria-hidden="true">
-            <circle cx="22" cy="22" r="19" fill="#170A12" stroke="#E7A94B" stroke-width="2.5"/>
-            <rect x="15" y="23" width="14" height="10" rx="3" fill="#B62A46" stroke="#FFEFD9" stroke-width="1.4"/>
-            <circle cx="22" cy="17" r="4.5" fill="#FFEFD9"/>
-            <path d="M22 7 L27 14 H17 Z" fill="#E7A94B"/>
+            <circle cx="22" cy="22" r="19" fill="#05070B" stroke="#60A5FA" stroke-width="2.5"/>
+            <rect x="15" y="23" width="14" height="10" rx="3" fill="#115FD9" stroke="#F8FAFC" stroke-width="1.4"/>
+            <circle cx="22" cy="17" r="4.5" fill="#F8FAFC"/>
+            <path d="M22 7 L27 14 H17 Z" fill="#60A5FA"/>
           </svg>
         </div>
       </div>`,
@@ -412,7 +412,7 @@ export async function renderTrackingPage(root, navigate, orderId) {
       <div id="trackingStageCard" class="tb-track-hero-stage"></div>
 
       <div class="tracking-layout">
-        <div class="tb-map-shell">
+        <div class="tb-map-shell tb-glass-card" style="padding:var(--space-2);">
           <div class="tb-map-overlay-bar">
             <button id="recenterMapBtn" type="button" class="tb-map-chip">Recenter</button>
             ${
@@ -427,9 +427,9 @@ export async function renderTrackingPage(root, navigate, orderId) {
           </p>
         </div>
 
-        <div class="card">
+        <div class="card tb-glass-card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <h3 style="margin:0;">Live Status</h3>
+            <h3 style="margin:0;"><span class="tb-live-dot" aria-hidden="true"></span>Live Status</h3>
             <a href="/orders" data-link class="mono" style="font-size:0.78rem;color:var(--link-text);">All orders →</a>
           </div>
           <ul id="trackingTimeline" class="timeline-list"></ul>
@@ -516,12 +516,12 @@ export async function renderTrackingPage(root, navigate, orderId) {
 
     const ahead = coords.slice(safeIdx);
     routeGlow = window.L.polyline(ahead, {
-      color: "#B62A46",
+      color: "#115FD9",
       weight: 11,
-      opacity: 0.42,
+      opacity: 0.45,
     }).addTo(map);
     routeCore = window.L.polyline(ahead, {
-      color: "#E7A94B",
+      color: "#60A5FA",
       weight: 4,
       opacity: 0.96,
     }).addTo(map);
@@ -598,8 +598,8 @@ export async function renderTrackingPage(root, navigate, orderId) {
     if (restCoords) {
       window.L.circleMarker([restCoords[1], restCoords[0]], {
         radius: 8,
-        color: "#E7A94B",
-        fillColor: "#B62A46",
+        color: "#60A5FA",
+        fillColor: "#115FD9",
         fillOpacity: 1,
       })
         .addTo(map)

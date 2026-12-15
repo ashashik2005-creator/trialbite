@@ -95,19 +95,34 @@ function renderAuthShell({ title, subtitle, cardBodyHtml }) {
       <aside id="authVisualPanel" class="auth-visual-panel" aria-hidden="true">
         <div class="auth-visual-brand">Trail<span>Bite</span></div>
         <div id="authVisualStage" class="auth-visual-stage">
-          <div class="auth-visual-art">
-            <svg viewBox="0 0 220 210" width="190" height="180" fill="none" style="margin:0 auto;">
-              <path d="M35 80 C35 35, 185 35, 185 80 Z" fill="#D99B52" />
-              <circle cx="80" cy="56" r="3" fill="#FAF6F0" />
-              <circle cx="112" cy="48" r="3" fill="#FAF6F0" />
-              <circle cx="142" cy="58" r="3" fill="#FAF6F0" />
-              <path d="M30 92 Q60 82 90 92 T150 92 T192 92 L188 103 L32 103 Z" fill="#5DA271" />
-              <rect x="38" y="103" width="144" height="14" rx="5" fill="#C93B2B" />
-              <polygon points="36,117 184,117 166,131 110,121 54,131" fill="#F4A236" />
-              <rect x="34" y="124" width="152" height="24" rx="10" fill="#4B2B1F" />
-              <path d="M38 152 H182 V168 C182 178 172 184 160 184 H60 C48 184 38 178 38 168 Z" fill="#D99B52" />
-            </svg>
+          <canvas class="auth-steam-canvas" aria-hidden="true"></canvas>
+          <div class="auth-photo-card">
+            <img
+              src="/assets/images/auth-feast.webp"
+              alt="Bengaluru copper handi dum biryani, butter garlic naan and rich curries"
+              class="auth-photo-img tb-food-photo"
+              loading="eager"
+              decoding="async"
+            />
+            <div class="auth-photo-vignette" aria-hidden="true"></div>
+            <div class="auth-photo-badge">
+              <span class="auth-photo-dot" aria-hidden="true"></span>
+              <span>30 Bengaluru Kitchens · Live Map</span>
+            </div>
           </div>
+          <svg class="auth-trail-svg" viewBox="0 0 360 54" fill="none" aria-hidden="true">
+            <path class="auth-trail-curve" d="M 10 38 Q 95 8, 180 30 T 350 22" />
+            <path class="auth-trail-draw" data-draw-path d="M 10 38 Q 95 8, 180 30 T 350 22" />
+            <circle cx="10" cy="38" r="4" fill="var(--color-saffron)" opacity="0.85" />
+            <circle cx="350" cy="22" r="4.5" fill="var(--color-primary)" stroke="var(--color-cream)" stroke-width="1.5" />
+            <g class="auth-trail-scooter" transform="translate(10,38)">
+              <polygon points="10,-2 25,-7 25,3" fill="var(--color-saffron)" opacity="0.22" />
+              <rect x="-12" y="-11" width="10" height="8" rx="2" fill="currentColor" opacity="0.92" />
+              <path d="M-2 -7 L6 -7 L10 -1" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              <circle cx="-7" cy="2" r="4" stroke="var(--color-saffron)" stroke-width="2" fill="var(--bg-deep)" />
+              <circle cx="8" cy="2" r="4" stroke="var(--color-saffron)" stroke-width="2" fill="var(--bg-deep)" />
+            </g>
+          </svg>
         </div>
         <p class="auth-visual-headline">
           Hungry? We'll track it <span>to your door.</span>
@@ -129,6 +144,21 @@ function renderAuthShell({ title, subtitle, cardBodyHtml }) {
             <path d="M16 48 C16 26, 34 14, 50 14 C50 32, 38 48, 16 48 Z" />
             <path d="M16 48 L38 26" />
           </svg>
+        </div>
+
+        <div class="auth-mobile-hero" aria-hidden="true">
+          <img
+            src="/assets/images/auth-feast.webp"
+            alt="Bengaluru handi biryani and warm naan"
+            class="auth-mobile-hero-img tb-food-photo"
+            loading="eager"
+            decoding="async"
+          />
+          <div class="auth-mobile-hero-scrim"></div>
+          <div class="auth-mobile-hero-copy">
+            <span>Fresh from local kitchens</span>
+            <span class="auth-mobile-hero-pill">Live Tracking</span>
+          </div>
         </div>
 
         <div class="auth-card" id="authCard">

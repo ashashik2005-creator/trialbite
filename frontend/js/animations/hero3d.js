@@ -1,216 +1,205 @@
+import { prefersReducedMotion } from "./effects.js";
+
 /**
- * Lazy-loaded Three.js 3D Layered Burger Hero with instant SVG fallback.
- * - Loads Three.js only when #hero3dStage enters the viewport.
- * - Caps devicePixelRatio <= 1.5 for smooth performance on mid-range phones.
- * - Reacts to mouse tilt and separates burger layers on GSAP ScrollTrigger scroll.
- * - Respects `prefers-reduced-motion` and falls back to the SVG stack if WebGL fails.
+ * Interactive photorealistic hero burger showcase:
+ * - Warm rising steam / ember particles on canvas (behind photo glow)
+ * - Smooth desktop mouse 3D perspective tilt + multi-layer Z parallax across frame, rim sheen & badges
+ * - Scroll-triggered parallax elevation synced with GSAP ScrollTrigger or native scroll
+ * Respects reduced motion and pauses automatically when hidden or off-screen.
  */
-
-import { prefersReducedMotion } from "/js/animations/effects.js";
-
-function hasWebGL() {
-  try {
-    const c = document.createElement("canvas");
-    return !!(c.getContext("webgl2") || c.getContext("webgl"));
-  } catch {
-    return false;
-  }
-}
-
-function attachSvgScrollAndMouseFallback(stageEl) {
-  if (prefersReducedMotion()) return;
-  const svg = stageEl.querySelector(".burger-svg-fallback");
-  const layers = stageEl.querySelectorAll(".burger-layer");
-  if (!svg || !layers.length) return;
-
-  stageEl.addEventListener("mousemove", (e) => {
-    const r = stageEl.getBoundingClientRect();
-    const rx = ((e.clientY - r.top) / r.height - 0.5) * -10;
-    const ry = ((e.clientX - r.left) / r.width - 0.5) * 14;
-    svg.style.transform = `perspective(600px) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg)`;
-  });
-  stageEl.addEventListener("mouseleave", () => {
-    svg.style.transform = "";
-  });
-
-  const onScroll = () => {
-    const rect = stageEl.getBoundingClientRect();
-    const progress = Math.max(0, Math.min(1, (window.innerHeight * 0.55 - rect.top) / 420));
-    layers.forEach((layer) => {
-      const shift = Number(layer.getAttribute("data-shift") || 0);
-      layer.style.transform = `translateY(${(shift * progress).toFixed(1)}px)`;
-    });
-  };
-  window.addEventListener("scroll", onScroll, { passive: true });
-}
-
 export function initHero3DBurger(stageEl) {
   if (!stageEl) return;
 
-  // Always keep SVG fallback interactive immediately
-  attachSvgScrollAndMouseFallback(stageEl);
+  const frame = stageEl.querySelector(".hero-photo-frame");
+  const photo = stageEl.querySelector(".hero-burger-photo");
+  const isoBackdrop = stageEl.querySelector(".hero-iso-backdrop");
+  const rimSheen = stageEl.querySelector(".hero-rim-sheen");
+  const caption = stageEl.querySelector(".hero-stage-caption");
+  const pill = stageEl.querySelector(".hero-stage-pill");
+  const ratingBadge = stageEl.querySelector(".hero-stage-rating-badge");
+  const steamCanvas = stageEl.querySelector(".hero-steam-canvas");
 
-  if (prefersReducedMotion() || !hasWebGL()) return;
+  if (!frame || prefersReducedMotion()) return;
+
+  let targetRx = 0;
+  let targetRy = 0;
+  let curRx = 0;
+  let curRy = 0;
+  let scrollShift = 0;
+  let rafId = null;
+  let isVisible = true;
+
+  // Ambient rising steam / spice ember particles
+  let particles = [];
+  let ctx = null;
+  if (steamCanvas) {
+    ctx = steamCanvas.getContext("2d");
+    const initParticles = () => {
+      const w = stageEl.clientWidth || 420;
+      const h = stageEl.clientHeight || 340;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      steamCanvas.width = w * dpr;
+      steamCanvas.height = h * dpr;
+      if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      particles = Array.from({ length: 28 }, (_, idx) => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 1.2 + Math.random() * 2.4,
+        vy: 0.28 + Math.random() * 0.48,
+        phase: idx * 0.65,
+        warm: idx % 3 !== 0,
+      }));
+    };
+    initParticles();
+    const ro = new ResizeObserver(initParticles);
+    ro.observe(stageEl);
+  }
+
+  const canTilt =
+    window.matchMedia("(hover: hover) and (pointer: fine)").matches && window.innerWidth >= 768;
+
+  if (canTilt) {
+    stageEl.addEventListener(
+      "mousemove",
+      (e) => {
+        const r = stageEl.getBoundingClientRect();
+        const relX = e.clientX - r.left;
+        const relY = e.clientY - r.top;
+        if (rimSheen) {
+          rimSheen.style.setProperty("--mx", `${relX.toFixed(0)}px`);
+          rimSheen.style.setProperty("--my", `${relY.toFixed(0)}px`);
+          rimSheen.style.opacity = "1";
+        }
+        const nx = relX / Math.max(r.width, 1) - 0.5;
+        const ny = relY / Math.max(r.height, 1) - 0.5;
+        targetRy = nx * 9.0; // deg
+        targetRx = -ny * 7.5;
+      },
+      { passive: true }
+    );
+    stageEl.addEventListener(
+      "mouseleave",
+      () => {
+        targetRx = 0;
+        targetRy = 0;
+        if (rimSheen) rimSheen.style.opacity = "0";
+      },
+      { passive: true }
+    );
+  }
+
+  // Scroll depth scrub
+  if (window.gsap && window.ScrollTrigger) {
+    window.gsap.registerPlugin(window.ScrollTrigger);
+    window.ScrollTrigger.create({
+      trigger: stageEl,
+      start: "top 65%",
+      end: "bottom top",
+      scrub: true,
+      onUpdate: (self) => {
+        scrollShift = self.progress;
+      },
+    });
+  } else {
+    const onScroll = () => {
+      if (!document.body.contains(stageEl)) {
+        window.removeEventListener("scroll", onScroll);
+        return;
+      }
+      const rect = stageEl.getBoundingClientRect();
+      scrollShift = Math.max(0, Math.min(1, (window.innerHeight * 0.6 - rect.top) / 480));
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+  }
 
   const observer = new IntersectionObserver(
-    async (entries) => {
-      if (!entries.some((e) => e.isIntersecting)) return;
-      observer.disconnect();
-
-      try {
-        const THREE = await import("https://esm.sh/three@0.169.0");
-        const canvas = document.createElement("canvas");
-        canvas.className = "hero-3d-canvas";
-        canvas.setAttribute("aria-hidden", "true");
-
-        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-        renderer.setSize(stageEl.clientWidth, stageEl.clientHeight);
-
-        const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(
-          38,
-          stageEl.clientWidth / Math.max(stageEl.clientHeight, 1),
-          0.1,
-          50
-        );
-        camera.position.set(0, 1.2, 6.4);
-
-        scene.add(new THREE.AmbientLight(0xf5efe6, 0.95));
-        const keyLight = new THREE.DirectionalLight(0xfff1d6, 1.35);
-        keyLight.position.set(3, 5, 4);
-        scene.add(keyLight);
-
-        const burgerGroup = new THREE.Group();
-        scene.add(burgerGroup);
-
-        // Stylized low-poly layers (bottom to top)
-        const layers = [
-          {
-            mesh: new THREE.Mesh(
-              new THREE.CylinderGeometry(1.35, 1.25, 0.42, 32),
-              new THREE.MeshStandardMaterial({ color: 0xd99b52, roughness: 0.7 })
-            ),
-            baseY: -0.95,
-            spread: -1.15,
-          },
-          {
-            mesh: new THREE.Mesh(
-              new THREE.CylinderGeometry(1.42, 1.42, 0.36, 32),
-              new THREE.MeshStandardMaterial({ color: 0x4b2b1f, roughness: 0.85 })
-            ),
-            baseY: -0.45,
-            spread: -0.55,
-          },
-          {
-            mesh: new THREE.Mesh(
-              new THREE.BoxGeometry(2.35, 0.12, 2.35),
-              new THREE.MeshStandardMaterial({ color: 0xf4a236, roughness: 0.45 })
-            ),
-            baseY: -0.15,
-            spread: 0.0,
-          },
-          {
-            mesh: new THREE.Mesh(
-              new THREE.CylinderGeometry(1.38, 1.38, 0.18, 24),
-              new THREE.MeshStandardMaterial({ color: 0xc93b2b, roughness: 0.5 })
-            ),
-            baseY: 0.08,
-            spread: 0.48,
-          },
-          {
-            mesh: new THREE.Mesh(
-              new THREE.TorusGeometry(1.05, 0.24, 12, 28),
-              new THREE.MeshStandardMaterial({ color: 0x5da271, roughness: 0.65 })
-            ),
-            baseY: 0.34,
-            spread: 0.92,
-            rotateX: Math.PI / 2,
-          },
-          {
-            mesh: new THREE.Mesh(
-              new THREE.SphereGeometry(1.36, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2),
-              new THREE.MeshStandardMaterial({ color: 0xd99b52, roughness: 0.65 })
-            ),
-            baseY: 0.52,
-            spread: 1.45,
-          },
-        ];
-
-        layers.forEach((l) => {
-          l.mesh.position.y = l.baseY;
-          if (l.rotateX) l.mesh.rotation.x = l.rotateX;
-          burgerGroup.add(l.mesh);
-        });
-
-        // Swap SVG fallback for live 3D canvas seamlessly
-        const svgFallback = stageEl.querySelector(".burger-svg-fallback");
-        if (svgFallback) svgFallback.style.opacity = "0";
-        stageEl.appendChild(canvas);
-
-        let targetRotX = 0.12;
-        let targetRotY = -0.25;
-        let scrollSplit = 0;
-
-        stageEl.addEventListener("mousemove", (e) => {
-          const r = stageEl.getBoundingClientRect();
-          targetRotY = ((e.clientX - r.left) / r.width - 0.5) * 0.95;
-          targetRotX = 0.15 + ((e.clientY - r.top) / r.height - 0.5) * 0.5;
-        });
-
-        // Use GSAP ScrollTrigger if loaded, else simple scroll listener
-        if (window.gsap && window.ScrollTrigger) {
-          window.gsap.registerPlugin(window.ScrollTrigger);
-          window.ScrollTrigger.create({
-            trigger: stageEl,
-            start: "top 25%",
-            end: "bottom top",
-            scrub: true,
-            onUpdate: (self) => {
-              scrollSplit = self.progress;
-            },
-          });
-        } else {
-          window.addEventListener(
-            "scroll",
-            () => {
-              const rect = stageEl.getBoundingClientRect();
-              scrollSplit = Math.max(0, Math.min(1, (window.innerHeight * 0.45 - rect.top) / 420));
-            },
-            { passive: true }
-          );
-        }
-
-        const resizeObserver = new ResizeObserver(() => {
-          if (!stageEl.clientWidth || !stageEl.clientHeight) return;
-          camera.aspect = stageEl.clientWidth / stageEl.clientHeight;
-          camera.updateProjectionMatrix();
-          renderer.setSize(stageEl.clientWidth, stageEl.clientHeight);
-        });
-        resizeObserver.observe(stageEl);
-
-        const renderLoop = () => {
-          if (!document.body.contains(canvas)) {
-            resizeObserver.disconnect();
-            renderer.dispose();
-            return;
-          }
-          burgerGroup.rotation.y += (targetRotY - burgerGroup.rotation.y) * 0.08 + 0.003;
-          burgerGroup.rotation.x += (targetRotX - burgerGroup.rotation.x) * 0.08;
-          layers.forEach((l) => {
-            const goalY = l.baseY + l.spread * scrollSplit;
-            l.mesh.position.y += (goalY - l.mesh.position.y) * 0.12;
-          });
-          renderer.render(scene, camera);
-          requestAnimationFrame(renderLoop);
-        };
-        requestAnimationFrame(renderLoop);
-      } catch {
-        // Keep clean SVG fallback silently if CDN/Three.js fails offline
+    (entries) => {
+      isVisible = Boolean(entries[0]?.isIntersecting);
+      if (isVisible && rafId === null && !document.hidden) {
+        rafId = requestAnimationFrame(tick);
       }
     },
-    { threshold: 0.15 }
+    { threshold: 0.05 }
+  );
+  observer.observe(stageEl);
+
+  let lastTime = performance.now();
+  function tick(now) {
+    if (!document.body.contains(stageEl)) {
+      observer.disconnect();
+      rafId = null;
+      return;
+    }
+    if (!isVisible || document.hidden) {
+      rafId = null;
+      return;
+    }
+
+    const dt = Math.min((now - lastTime) / 16.67, 2.5);
+    lastTime = now;
+    const t = now * 0.001;
+
+    curRx += (targetRx - curRx) * 0.1;
+    curRy += (targetRy - curRy) * 0.1;
+
+    const floatY = Math.sin(t * 1.45) * 4.5 - scrollShift * 10;
+    frame.style.transform =
+      `perspective(1050px) translate3d(0, ${floatY.toFixed(2)}px, 0) ` +
+      `rotateX(${curRx.toFixed(2)}deg) rotateY(${curRy.toFixed(2)}deg)`;
+
+    if (photo) {
+      const px = (-curRy * 1.05).toFixed(2);
+      const py = (curRx * 1.05 - scrollShift * 6).toFixed(2);
+      const scale = (1.03 + scrollShift * 0.04).toFixed(3);
+      photo.style.transform = `translate3d(${px}px, ${py}px, 0) scale(${scale})`;
+    }
+    if (isoBackdrop) {
+      isoBackdrop.style.transform = `translate3d(${(curRy * 1.4).toFixed(1)}px, ${(-curRx * 1.2).toFixed(1)}px, -24px) scale(1.06)`;
+    }
+    if (caption) {
+      caption.style.transform = `perspective(1050px) rotateX(${curRx.toFixed(2)}deg) rotateY(${curRy.toFixed(2)}deg) translate3d(${(curRy * 0.85).toFixed(1)}px, ${(scrollShift * -5).toFixed(1)}px, 38px)`;
+    }
+    if (pill) {
+      pill.style.transform = `perspective(1050px) rotateX(${curRx.toFixed(2)}deg) rotateY(${curRy.toFixed(2)}deg) translate3d(${(-curRy * 0.75).toFixed(1)}px, ${(Math.cos(t * 1.3) * 3 - scrollShift * 7).toFixed(1)}px, 52px)`;
+    }
+    if (ratingBadge) {
+      ratingBadge.style.transform = `perspective(1050px) rotateX(${curRx.toFixed(2)}deg) rotateY(${curRy.toFixed(2)}deg) translate3d(${(curRy * 1.0).toFixed(1)}px, ${(Math.sin(t * 1.15) * 3.5 - scrollShift * 9).toFixed(1)}px, 56px)`;
+    }
+
+    if (ctx && steamCanvas) {
+      const w = stageEl.clientWidth || 420;
+      const h = stageEl.clientHeight || 340;
+      ctx.clearRect(0, 0, w, h);
+      particles.forEach((p) => {
+        p.y -= p.vy * dt;
+        const driftX = p.x + Math.sin(t * 1.1 + p.phase) * 10;
+        if (p.y < -8) {
+          p.y = h + 6;
+          p.x = Math.random() * w;
+        }
+        const alpha = Math.max(0.06, Math.min(0.48, (p.y / h) * 0.52));
+        ctx.beginPath();
+        ctx.arc(driftX, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.warm
+          ? `rgba(96, 165, 250, ${alpha.toFixed(2)})`
+          : `rgba(248, 250, 252, ${(alpha * 0.72).toFixed(2)})`;
+        ctx.fill();
+      });
+    }
+
+    rafId = requestAnimationFrame(tick);
+  }
+
+  document.addEventListener(
+    "visibilitychange",
+    () => {
+      if (!document.hidden && isVisible && rafId === null && document.body.contains(stageEl)) {
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(tick);
+      }
+    },
+    { passive: true }
   );
 
-  observer.observe(stageEl);
+  rafId = requestAnimationFrame(tick);
 }

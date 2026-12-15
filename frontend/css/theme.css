@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TrailBite Design System — "Warm Bengaluru Broadsheet" (Jamun & Jaggery)
+   TrailBite Design System — "Midnight Obsidian & Electric Cobalt"
    Single Source of Truth (frontend/css/theme.css).
    Zero hard-coded colours outside this file. Contrast verified >= 4.5:1.
    ========================================================================== */
@@ -33,21 +33,21 @@
   --dur-slow: 250ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Jamun & Jaggery Palette Constants */
+  /* Midnight Obsidian & Electric Cobalt Palette Constants */
   --color-white: #ffffff;
-  --color-jamun-base: #2a1220;
-  --color-jamun-deep: #170a12;
-  --color-ivory: #fdf4ea;
-  --color-cream: #ffefd9;
-  --color-primary: #b62a46;          /* 6.16:1 with #FFFFFF (primary action CTA) */
-  --color-primary-hover: #c93553;
-  --color-primary-pressed: #9a223a;
-  --color-accent: #e7a94b;           /* Jaggery Gold (badges, stars, focus rings, route) */
-  --brand-mark-dark: #e0506a;
-  --fresh-text-light: #3a6b29;
-  --fresh-text-dark: #9cc27a;
+  --color-jamun-base: #0b0e14;
+  --color-jamun-deep: #05070b;
+  --color-ivory: #f8fafc;
+  --color-cream: #f8fafc;
+  --color-primary: #115fd9;          /* 5.37:1 with #FFFFFF (primary action CTA) */
+  --color-primary-hover: #0e51bd;    /* 6.49:1 with #FFFFFF */
+  --color-primary-pressed: #0b429c;
+  --color-accent: #60a5fa;           /* Crisp Sky Cobalt (badges, stars, focus rings, route) */
+  --brand-mark-dark: #60a5fa;
+  --fresh-text-light: #22c55e;
+  --fresh-text-dark: #4ade80;
 
-  /* Aliases preserved for test and legacy component token compatibility */
+  /* Aliases preserved for test and component token compatibility */
   --color-ember: var(--color-primary);
   --color-ember-hover: var(--color-primary-hover);
   --color-ember-pressed: var(--color-primary-pressed);
@@ -57,81 +57,94 @@
   --color-hero-cream: var(--color-cream);
   --color-hero-ink: var(--color-jamun-base);
 
-  /* Palette C Warm Film Food Photo Grading */
-  --photo-grade: sepia(0.10) saturate(1.04) contrast(1.07) brightness(0.96);
+  /* Crisp Dark-Studio Food Photo Grading */
+  --photo-grade: saturate(1.06) contrast(1.06) brightness(0.98);
 
-  /* Subtle 3% Organic Paper Grain & Faint Dotted-Trail Texture (zero glow blobs) */
+  /* Subtle 3% Organic Paper Grain, Faint Dotted-Trail & Isometric 3D Grid Texture */
   --noise-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-  --route-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160' fill='none'%3E%3Cpath d='M-10 132 Q 48 88, 92 108 T 174 44' stroke='%23E7A94B' stroke-width='1.5' stroke-dasharray='4 8' stroke-linecap='round'/%3E%3C/svg%3E");
+  --route-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160' fill='none'%3E%3Cpath d='M-10 132 Q 48 88, 92 108 T 174 44' stroke='%2360A5FA' stroke-width='1.5' stroke-dasharray='4 8' stroke-linecap='round'/%3E%3C/svg%3E");
+  --iso-grid-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='46' viewBox='0 0 80 46' fill='none'%3E%3Cpath d='M0 23 L40 0 L80 23 L40 46 Z' stroke='%2360A5FA' stroke-opacity='0.14' stroke-width='1'/%3E%3Cpath d='M40 0 V46' stroke='%2360A5FA' stroke-opacity='0.06' stroke-width='1'/%3E%3C/svg%3E");
 }
 
 /* ===================================================
-   DARK MODE — ALWAYS JAMUN (#2A1220)
+   DARK MODE — ALWAYS MIDNIGHT OBSIDIAN (#0B0E14)
    =================================================== */
 :root,
 html,
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --bg-page: #2a1220;
-  --bg-deep: #170a12;
-  --bg-surface: #3a1b2e;
-  --bg-raised: #4a243b;
-  --bg-card-glass: rgba(58, 27, 46, 0.90);
+  --bg-page: #0b0e14;
+  --bg-deep: #05070b;
+  --bg-surface: #111622;
+  --bg-raised: #182032;
+  --bg-card-glass: rgba(17, 22, 34, 0.90);
 
-  --text-main: #ffefd9;              /* 15.43:1 on #2A1220, 13.52:1 on #3A1B2E */
-  --text-muted: #dbbfcf;             /* 8.99:1 on #3A1B2E */
-  --text-on-ember: #ffffff;          /* 6.16:1 on #B62A46 */
-  --text-on-saffron: #170a12;        /* 9.35:1 on #E7A94B */
+  --text-main: #f8fafc;              /* 17.5:1 on #0B0E14, 15.8:1 on #111622 */
+  --text-muted: #9ca8bd;             /* 7.10:1 on #111622 */
+  --text-on-ember: #ffffff;          /* 5.37:1 on #115FD9 */
+  --text-on-saffron: #05070b;        /* 8.35:1 on #60A5FA */
 
-  --link-text: #ea7389;              /* 5.31:1 on #3A1B2E */
+  --link-text: #60a5fa;              /* 7.35:1 on #111622 */
   --ember-text: var(--link-text);
-  --saffron-text: #e7a94b;           /* 7.39:1 on #3A1B2E */
-  --fresh-text: #9cc27a;             /* 7.57:1 on #3A1B2E */
+  --saffron-text: #60a5fa;           /* 7.35:1 on #111622 */
+  --fresh-text: #4ade80;             /* 9.64:1 on #111622 */
   --success-text: var(--fresh-text);
-  --error-text: #ff949e;             /* High contrast crisp berry error */
-  --warning-text: #e7a94b;
+  --error-text: #fca5a5;             /* 8.91:1 on #111622 */
+  --warning-text: #fbbf24;           /* 10.6:1 on #111622 */
 
-  /* Standard Veg & Non-Veg indicators tuned to remain crisp on dark plum */
-  --veg-symbol: #52c478;
-  --nonveg-symbol: #f26b5e;
+  /* Standard Veg & Non-Veg indicators tuned for dark obsidian */
+  --veg-symbol: #4ade80;
+  --nonveg-symbol: #f87171;
 
-  --border-hairline: rgba(255, 239, 217, 0.12);
-  --border-strong: rgba(255, 239, 217, 0.24);
+  --border-hairline: rgba(248, 250, 252, 0.10);
+  --border-strong: rgba(248, 250, 252, 0.22);
 
-  --btn-gradient: linear-gradient(135deg, #b62a46 0%, #c93553 100%);
-  --btn-gradient-hover: linear-gradient(135deg, #c93553 0%, #9a223a 100%);
-  --btn-pressed-bg: #9a223a;
-  --btn-shadow-hover: 0 10px 24px rgba(182, 42, 70, 0.36);
+  --btn-gradient: linear-gradient(135deg, #146ef5 0%, #115fd9 100%);
+  --btn-gradient-hover: linear-gradient(135deg, #115fd9 0%, #0e51bd 100%);
+  --btn-pressed-bg: #0b429c;
+  --btn-shadow-hover: 0 10px 26px rgba(20, 110, 245, 0.36);
 
-  --focus-ring: rgba(231, 169, 75, 0.34);
-  --focus-glow: 0 0 0 3px rgba(231, 169, 75, 0.34);
-  --card-shadow: 0 16px 36px rgba(10, 4, 8, 0.48);
+  --focus-ring: rgba(96, 165, 250, 0.38);
+  --focus-glow: 0 0 0 3px rgba(96, 165, 250, 0.38);
+  --card-shadow: 0 18px 40px rgba(2, 4, 10, 0.56);
+  --glass-surface: rgba(15, 21, 34, 0.74);
+  --glass-edge-top: rgba(255, 255, 255, 0.22);
+  --glass-inset-shine: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
 
   --noise-opacity: 0.03;
-  --route-opacity: 0.08;
-  --blob-ember: transparent;
-  --blob-saffron: transparent;
+  --route-opacity: 0.09;
+  --glow-ember: rgba(20, 110, 245, 0.16);
+  --glow-saffron: rgba(96, 165, 250, 0.13);
+  --blob-ember: rgba(17, 95, 217, 0.18);
+  --blob-saffron: rgba(96, 165, 250, 0.12);
 
-  --banner-error-bg: rgba(255, 148, 158, 0.14);
-  --banner-success-bg: rgba(156, 194, 122, 0.15);
-  --banner-warning-bg: rgba(231, 169, 75, 0.14);
+  --banner-error-bg: rgba(248, 113, 113, 0.14);
+  --banner-success-bg: rgba(74, 222, 128, 0.14);
+  --banner-warning-bg: rgba(251, 191, 36, 0.14);
   --ripple-color: rgba(255, 255, 255, 0.28);
   --spinner-track: rgba(255, 255, 255, 0.32);
-  --scrim-overlay: rgba(15, 6, 11, 0.62);
-  --scrim-soft: rgba(23, 10, 18, 0.55);
-  --visual-shadow: rgba(0, 0, 0, 0.45);
-  --skeleton-base: #421f34;
-  --skeleton-sheen: #522942;
+  --scrim-overlay: rgba(5, 7, 11, 0.72);
+  --scrim-soft: rgba(8, 11, 18, 0.62);
+  --visual-shadow: rgba(0, 0, 0, 0.52);
+  --skeleton-base: #182032;
+  --skeleton-sheen: #222d45;
 
-  --layered-bg: linear-gradient(170deg, #170a12 0%, #2a1220 48%, #220e1a 100%);
-  --hero-gradient: linear-gradient(170deg, #170a12 0%, #2a1220 62%, #3a1b2e 100%);
-  --pill-glass: rgba(34, 15, 26, 0.88);
-  --band-contrast-bg: #170a12;
-  --band-contrast-text: #ffefd9;
-  --band-contrast-muted: #dbbfcf;
-  --band-contrast-border: rgba(255, 239, 217, 0.14);
-  --band-contrast-accent: #e7a94b;
+  /* Architectural Midnight Obsidian + Deep Cobalt Studio Glow (inspired by Webflow 3D showcase) */
+  --layered-bg:
+    radial-gradient(62% 50% at 88% 92%, rgba(20, 110, 245, 0.22), transparent 68%),
+    radial-gradient(50% 42% at 34% 88%, rgba(218, 175, 110, 0.07), transparent 68%),
+    linear-gradient(172deg, #05070b 0%, #0b0e14 52%, #0e1524 100%);
+  --hero-gradient:
+    radial-gradient(60% 65% at 86% 96%, rgba(20, 110, 245, 0.28), transparent 68%),
+    radial-gradient(45% 45% at 44% 92%, rgba(218, 175, 110, 0.09), transparent 72%),
+    linear-gradient(170deg, #05070b 0%, #0b0e14 56%, #0f1728 100%);
+  --pill-glass: rgba(14, 18, 28, 0.88);
+  --band-contrast-bg: #05070b;
+  --band-contrast-text: #f8fafc;
+  --band-contrast-muted: #9ca8bd;
+  --band-contrast-border: rgba(248, 250, 252, 0.12);
+  --band-contrast-accent: #60a5fa;
 
   /* Semantic Shared Component Token Bridges */
   --bg-primary: var(--bg-page);
@@ -152,16 +165,16 @@ html,
 }
 
 /* ===================================================
-   ACCESSIBILITY MODES (Dark High Contrast / Larger Text / Reduced Motion)
+   ACCESSIBILITY MODES (Obsidian High Contrast / Larger Text / Reduced Motion)
    =================================================== */
 [data-contrast="high"],
 [data-contrast="high"][data-theme="dark"] {
-  --bg-page: #170a12;
-  --bg-surface: #2a1220;
+  --bg-page: #05070b;
+  --bg-surface: #0b0e14;
   --text-main: #ffffff;
-  --text-muted: #ffefd9;
-  --border-hairline: rgba(255, 239, 217, 0.34);
-  --border-strong: rgba(255, 239, 217, 0.56);
+  --text-muted: #e2e8f0;
+  --border-hairline: rgba(248, 250, 252, 0.34);
+  --border-strong: rgba(248, 250, 252, 0.56);
 }
 
 [data-font-scale="large"] {

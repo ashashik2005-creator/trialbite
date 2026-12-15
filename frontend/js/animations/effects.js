@@ -103,7 +103,7 @@ export function celebrateOrderPlaced(orderCode) {
 
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
-  const colors = ["#F4A236", "#B83D10", "#6EBE82", "#F5EFE6"];
+  const colors = ["#60A5FA", "#115FD9", "#4ADE80", "#F8FAFC"];
   const pieces = Array.from({ length: 48 }, () => ({
     x: window.innerWidth * (0.25 + Math.random() * 0.5),
     y: window.innerHeight * 0.65,
@@ -140,22 +140,267 @@ export function celebrateOrderPlaced(orderCode) {
 }
 
 export function attachInteractiveMotion(root = document) {
-  if (prefersReducedMotion()) return;
+  if (!root || root.dataset.delegatedMotion === "1") return;
+  root.dataset.delegatedMotion = "1";
+  const reduced = prefersReducedMotion();
+  if (reduced) return;
 
-  // Subtle 3D Tilt Cards (desktop fine pointer only)
-  if (window.matchMedia("(pointer: fine)").matches) {
-    root.querySelectorAll(".tilt-card").forEach((card) => {
-      card.addEventListener("mousemove", (e) => {
-        const rect = card.getBoundingClientRect();
-        const x = (e.clientX - rect.left) / rect.width - 0.5;
-        const y = (e.clientY - rect.top) / rect.height - 0.5;
-        card.style.transform = `perspective(800px) rotateX(${(-y * 3).toFixed(2)}deg) rotateY(${(x * 3).toFixed(2)}deg)`;
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  if (!finePointer) return;
+
+  // Lightweight single delegated tilt handler (zero DOM mutation thrashing, zero button fighting)
+  let activeCard = null;
+  let tiltRaf = 0;
+
+  root.addEventListener(
+    "pointermove",
+    (e) => {
+      if (e.target && ["INPUT", "TEXTAREA", "SELECT", "BUTTON", "A"].includes(e.target.tagName)) {
+        if (activeCard) {
+          activeCard.style.transform = "";
+          activeCard = null;
+        }
+        return;
+      }
+      const card = e.target?.closest?.(".rest-card, .collection-card, .tilt-card");
+      if (!card) {
+        if (activeCard) {
+          activeCard.style.transform = "";
+          activeCard = null;
+        }
+        return;
+      }
+      if (activeCard && activeCard !== card) {
+        activeCard.style.transform = "";
+      }
+      activeCard = card;
+      if (tiltRaf) return;
+      const clientX = e.clientX;
+      const clientY = e.clientY;
+      tiltRaf = requestAnimationFrame(() => {
+        tiltRaf = 0;
+        if (!activeCard || !document.body.contains(activeCard)) return;
+        const rect = activeCard.getBoundingClientRect();
+        const x = (clientX - rect.left) / Math.max(rect.width, 1) - 0.5;
+        const y = (clientY - rect.top) / Math.max(rect.height, 1) - 0.5;
+        activeCard.style.transform = `perspective(900px) rotateX(${(-y * 2.4).toFixed(2)}deg) rotateY(${(x * 2.4).toFixed(2)}deg) translateY(-2px)`;
       });
-      card.addEventListener("mouseleave", () => {
-        card.style.transform = "";
-      });
+    },
+    { passive: true }
+  );
+
+  root.addEventListener(
+    "pointerleave",
+    () => {
+      if (activeCard) {
+        activeCard.style.transform = "";
+        activeCard = null;
+      }
+    },
+    { passive: true }
+  );
+}
+
+/**
+ * SVGator-inspired Self-Drawing SVG Paths (`[data-draw-path]` & scroll-scrubbed `[data-scroll-draw-path]`).
+ */
+export function initScrollDrawPaths(root = document) {
+  const reduced = prefersReducedMotion();
+  const staticPaths = Array.from(root.querySelectorAll("[data-draw-path]"));
+  const scrollPaths = Array.from(root.querySelectorAll("[data-scroll-draw-path]"));
+
+  const prepPath = (p) => {
+    if (typeof p.getTotalLength !== "function") return 0;
+    try {
+      const len = Math.ceil(p.getTotalLength());
+      p.style.strokeDasharray = String(len);
+      return len;
+    } catch {
+      return 0;
+    }
+  };
+
+  staticPaths.forEach((p) => {
+    if (p.dataset.drawBound === "1") return;
+    p.dataset.drawBound = "1";
+    const len = prepPath(p);
+    if (!len) return;
+    if (reduced || !("IntersectionObserver" in window)) {
+      p.style.strokeDashoffset = "0";
+      return;
+    }
+    p.style.strokeDashoffset = String(len);
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          p.style.transition = "stroke-dashoffset 1.15s cubic-bezier(0.22, 1, 0.36, 1)";
+          requestAnimationFrame(() => {
+            p.style.strokeDashoffset = "0";
+          });
+          io.unobserve(p);
+        });
+      },
+      { threshold: 0.15 }
+    );
+    io.observe(p);
+  });
+
+  if (!scrollPaths.length) return () => {};
+  const records = scrollPaths
+    .map((p) => ({ el: p, len: prepPath(p) }))
+    .filter((r) => r.len > 0);
+
+  if (!records.length || reduced) {
+    records.forEach((r) => {
+      r.el.style.strokeDashoffset = "0";
     });
+    return () => {};
   }
+
+  const update = () => {
+    const vh = window.innerHeight || 800;
+    records.forEach(({ el, len }) => {
+      const host = el.closest("section, svg") || el;
+      const rect = host.getBoundingClientRect();
+      const prog = Math.min(1, Math.max(0, (vh * 0.85 - rect.top) / (vh * 0.55 + rect.height * 0.35)));
+      el.style.strokeDashoffset = String((len * (1 - prog)).toFixed(1));
+    });
+  };
+  update();
+  window.addEventListener("scroll", update, { passive: true });
+  return () => window.removeEventListener("scroll", update);
+}
+
+/**
+ * Kinetic entrance animation for editorial titles & display headers across pages.
+ */
+export function initKineticHeadlines(root = document) {
+  root.querySelectorAll(".tb-mixed-headline, .section-title, .auth-card-title").forEach((h) => {
+    h.classList.add("is-kinetic-in");
+  });
+}
+
+/**
+ * Sticky Navbar Frost & Shadow Elevation on Scroll.
+ */
+export function initNavbarScrollFX() {
+  const nav = document.querySelector(".navbar");
+  if (!nav) return () => {};
+  const onScroll = () => {
+    nav.classList.toggle("is-scrolled", window.scrollY > 20);
+  };
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+  return () => window.removeEventListener("scroll", onScroll);
+}
+
+/**
+ * Multi-layer scroll parallax (`[data-parallax-speed]`) creating spatial 3D depth on scroll.
+ */
+export function initParallaxLayers(root = document) {
+  const els = Array.from(root.querySelectorAll("[data-parallax-speed]"));
+  if (!els.length || prefersReducedMotion()) return () => {};
+
+  const update = () => {
+    const vh = window.innerHeight || 800;
+    els.forEach((el) => {
+      const speed = Number(el.getAttribute("data-parallax-speed") || 0.08);
+      const rect = el.getBoundingClientRect();
+      const centerDelta = rect.top + rect.height / 2 - vh / 2;
+      const shiftY = Math.max(-28, Math.min(28, centerDelta * speed));
+      el.style.transform = `translate3d(0, ${shiftY.toFixed(1)}px, 0)`;
+    });
+  };
+  update();
+  window.addEventListener("scroll", update, { passive: true });
+  return () => window.removeEventListener("scroll", update);
+}
+
+/**
+ * Enable smooth arrow controls + desktop pointer drag panning on any horizontal rail.
+ */
+export function enableRailScroll(railEl, prevBtn, nextBtn, stepPx = 300) {
+  if (!railEl) return () => {};
+  const smoothScroll = (delta) => {
+    railEl.scrollBy({ left: delta, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  };
+  const onPrev = () => smoothScroll(-stepPx);
+  const onNext = () => smoothScroll(stepPx);
+  prevBtn?.addEventListener("click", onPrev);
+  nextBtn?.addEventListener("click", onNext);
+
+  let isDown = false;
+  let dragged = false;
+  let startX = 0;
+  let startScroll = 0;
+
+  const onDown = (e) => {
+    if (e.pointerType === "touch" || e.button !== 0) return;
+    isDown = true;
+    dragged = false;
+    startX = e.clientX;
+    startScroll = railEl.scrollLeft;
+    railEl.classList.add("is-grabbing");
+  };
+  const onMove = (e) => {
+    if (!isDown) return;
+    const dx = e.clientX - startX;
+    if (Math.abs(dx) > 5) dragged = true;
+    if (dragged) railEl.scrollLeft = startScroll - dx;
+  };
+  const onUp = () => {
+    if (!isDown) return;
+    isDown = false;
+    railEl.classList.remove("is-grabbing");
+  };
+  const onClickCapture = (e) => {
+    if (dragged) {
+      e.preventDefault();
+      e.stopPropagation();
+      dragged = false;
+    }
+  };
+
+  railEl.addEventListener("pointerdown", onDown);
+  window.addEventListener("pointermove", onMove);
+  window.addEventListener("pointerup", onUp);
+  railEl.addEventListener("click", onClickCapture, true);
+
+  return () => {
+    prevBtn?.removeEventListener("click", onPrev);
+    nextBtn?.removeEventListener("click", onNext);
+    railEl.removeEventListener("pointerdown", onDown);
+    window.removeEventListener("pointermove", onMove);
+    window.removeEventListener("pointerup", onUp);
+    railEl.removeEventListener("click", onClickCapture, true);
+  };
+}
+
+/**
+ * Lightweight top viewport reading/scroll progress bar.
+ */
+export function initScrollProgressBar() {
+  let bar = document.getElementById("tbScrollProgress");
+  if (!bar) {
+    bar = document.createElement("div");
+    bar.id = "tbScrollProgress";
+    bar.className = "tb-scroll-progress";
+    bar.setAttribute("aria-hidden", "true");
+    document.body.appendChild(bar);
+  }
+  const update = () => {
+    const doc = document.documentElement;
+    const max = Math.max(1, doc.scrollHeight - window.innerHeight);
+    const pct = Math.min(1, Math.max(0, window.scrollY / max));
+    bar.style.transform = `scaleX(${pct.toFixed(4)})`;
+  };
+  update();
+  window.addEventListener("scroll", update, { passive: true });
+  return () => {
+    window.removeEventListener("scroll", update);
+    bar.remove();
+  };
 }
 
 export function animateCounters(container) {
@@ -178,7 +423,8 @@ export function animateCounters(container) {
         const duration = 700;
         const tick = (now) => {
           const p = Math.min(1, (now - start) / duration);
-          el.textContent = String(Math.round(target * p));
+          const eased = p >= 1 ? 1 : 1 - Math.pow(2, -10 * p);
+          el.textContent = String(Math.round(target * eased));
           if (p < 1) requestAnimationFrame(tick);
         };
         requestAnimationFrame(tick);
@@ -244,14 +490,7 @@ export function initDragCarousel(shellEl, trackEl, prevBtn, nextBtn) {
 
 let curtainTimer = null;
 export function triggerRouteCurtain() {
-  if (prefersReducedMotion()) return;
-  const curtain = document.getElementById("routeCurtain");
-  if (!curtain) return;
-  clearTimeout(curtainTimer);
-  curtain.classList.add("is-active");
-  curtainTimer = setTimeout(() => {
-    curtain.classList.remove("is-active");
-  }, 190);
+  // No-op: instant route switching avoids black-screen flash/blink on click
 }
 
 /**
@@ -264,9 +503,9 @@ export function initHeroSpiceParticles(canvas) {
 
   const css = getComputedStyle(document.documentElement);
   const colors = [
-    css.getPropertyValue("--color-accent").trim() || "#E7A94B",
-    css.getPropertyValue("--link-text").trim() || "#EA7389",
-    css.getPropertyValue("--text-main").trim() || "#FFEFD9",
+    css.getPropertyValue("--color-accent").trim() || "#60A5FA",
+    css.getPropertyValue("--link-text").trim() || "#60A5FA",
+    css.getPropertyValue("--text-main").trim() || "#F8FAFC",
   ];
 
   let width = 0;
@@ -284,15 +523,14 @@ export function initHeroSpiceParticles(canvas) {
   };
   resize();
 
-  const count = width < 640 ? 22 : 42;
+  const count = width < 640 ? 10 : 16;
   const particles = Array.from({ length: count }, (_, idx) => ({
     x: Math.random() * width,
     y: Math.random() * height,
-    vx: (Math.random() - 0.5) * 0.25,
-    vy: 0.38 + Math.random() * 0.65,
-    size: 1.6 + Math.random() * 2.6,
-    alpha: 0.14 + Math.random() * 0.34,
-    rot: Math.random() * Math.PI,
+    vx: (Math.random() - 0.5) * 0.22,
+    vy: 0.34 + Math.random() * 0.45,
+    size: 2 + Math.random() * 2,
+    alpha: 0.14 + Math.random() * 0.28,
     color: colors[idx % colors.length],
   }));
 
@@ -300,21 +538,17 @@ export function initHeroSpiceParticles(canvas) {
     if (!document.hidden) {
       ctx.clearRect(0, 0, width, height);
       for (const p of particles) {
-        p.x += p.vx + Math.sin(p.y * 0.015) * 0.16;
+        p.x += p.vx + Math.sin(p.y * 0.015) * 0.12;
         p.y += p.vy;
-        p.rot += 0.012;
         if (p.y > height + 10) {
           p.y = -8;
           p.x = width * (0.12 + Math.random() * 0.76);
         }
-        ctx.save();
         ctx.globalAlpha = p.alpha;
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rot);
         ctx.fillStyle = p.color;
-        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
-        ctx.restore();
+        ctx.fillRect(p.x, p.y, p.size, p.size);
       }
+      ctx.globalAlpha = 1;
     }
     rafId = requestAnimationFrame(step);
   };
@@ -429,9 +663,9 @@ export function initDotMatrixShowcase(canvas) {
   ];
 
   const css = getComputedStyle(document.documentElement);
-  const accentColor = css.getPropertyValue("--color-accent").trim() || "#E7A94B";
-  const primaryColor = css.getPropertyValue("--link-text").trim() || "#EA7389";
-  const mutedColor = css.getPropertyValue("--border-strong").trim() || "rgba(255,239,217,0.24)";
+  const accentColor = css.getPropertyValue("--color-accent").trim() || "#60A5FA";
+  const primaryColor = css.getPropertyValue("--link-text").trim() || "#60A5FA";
+  const mutedColor = css.getPropertyValue("--border-strong").trim() || "rgba(248,250,252,0.22)";
 
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const size = 184;
@@ -535,13 +769,15 @@ export function initCurvedDishWheel({
       const visible = abs <= 2.6;
       const tx = rel * xStep;
       const ty = abs * abs * (isNarrow ? 9 : 13);
-      const rot = rel * (isNarrow ? 3.5 : 5.5);
+      const rotZ = rel * (isNarrow ? 3.0 : 4.2);
+      const rotY = Math.max(-28, Math.min(28, -rel * 13));
+      const tz = Math.max(-110, -abs * 42);
       const scale = Math.max(0.76, 1 - abs * 0.11);
 
       card.style.opacity = visible ? String(Math.max(0.28, 1 - abs * 0.28)) : "0";
       card.style.pointerEvents = visible ? "auto" : "none";
       card.style.zIndex = String(Math.round(20 - abs * 4));
-      card.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) rotate(${rot.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+      card.style.transform = `perspective(1200px) translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, ${tz.toFixed(1)}px) rotateY(${rotY.toFixed(1)}deg) rotateZ(${rotZ.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
       card.classList.toggle("is-center", abs < 0.35);
     });
   };

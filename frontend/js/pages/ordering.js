@@ -572,21 +572,22 @@ export async function renderRestaurantsPage(root, navigate, queryParams) {
         </div>
       </div>
 
-      <!-- Cuisine Rail -->
-      <div id="catPills" class="horiz-rail" style="margin-bottom:0.5rem;">
-        ${CUISINES.map(
-          (c) =>
-            `<button type="button" class="pill ${c.toLowerCase() === state.cuisine.toLowerCase() ? "active" : ""}" style="white-space:nowrap;" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`
-        ).join("")}
-      </div>
+      <!-- Fluid Glass Discovery Dock (Cuisine Rail + Quick Filters) -->
+      <div class="tb-glass-card tb-filter-dock">
+        <div id="catPills" class="horiz-rail" style="margin-bottom:0.5rem;">
+          ${CUISINES.map(
+            (c) =>
+              `<button type="button" class="pill ${c.toLowerCase() === state.cuisine.toLowerCase() ? "active" : ""}" style="white-space:nowrap;" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`
+          ).join("")}
+        </div>
 
-      <!-- Quick Filter Chips -->
-      <div class="pill-row" style="margin-bottom:1rem;">
-        <button type="button" class="pill ${state.vegOnly ? "active" : ""}" id="chipVeg">Pure Veg</button>
-        <button type="button" class="pill ${state.minRating === 4.0 ? "active" : ""}" id="chipRating">Rating 4.0+</button>
-        <button type="button" class="pill ${state.maxEta === 25 ? "active" : ""}" id="chipFast">Fast &lt; 25 mins</button>
-        <button type="button" class="pill ${state.maxCost === 350 ? "active" : ""}" id="chipUnder300">Pocket Friendly (&lt; ₹350)</button>
-        <button type="button" class="pill ${state.hasOffer ? "active" : ""}" id="chipOffers">Offers</button>
+        <div class="pill-row" style="margin-bottom:0;">
+          <button type="button" class="pill ${state.vegOnly ? "active" : ""}" id="chipVeg">Pure Veg</button>
+          <button type="button" class="pill ${state.minRating === 4.0 ? "active" : ""}" id="chipRating">Rating 4.0+</button>
+          <button type="button" class="pill ${state.maxEta === 25 ? "active" : ""}" id="chipFast">Fast &lt; 25 mins</button>
+          <button type="button" class="pill ${state.maxCost === 350 ? "active" : ""}" id="chipUnder300">Pocket Friendly (&lt; ₹350)</button>
+          <button type="button" class="pill ${state.hasOffer ? "active" : ""}" id="chipOffers">Offers</button>
+        </div>
       </div>
 
       <p id="restResultCount" class="mono text-muted" style="font-size:0.84rem;margin:0 0 1rem;"></p>
@@ -735,7 +736,7 @@ export async function renderMenuPage(root, navigate, slug) {
       <div class="container page-wrap">
         <a href="/restaurants" data-link class="btn btn-outline btn-sm" style="margin-bottom:1.1rem;">← All Kitchens</a>
 
-        <div class="card" style="margin-bottom:1.5rem;">
+        <div class="card tilt-card tb-menu-hero-card tb-glass-card" style="margin-bottom:1.5rem;">
           <div class="grid-2" style="align-items:center;">
             <div>
               <p class="eyebrow">${escapeHtml(cuisinesText)}</p>
@@ -752,7 +753,7 @@ export async function renderMenuPage(root, navigate, slug) {
               </p>
               ${rest.offer_tag ? `<p style="margin:0.75rem 0 0;"><span class="style-badge style-badge-saffron">${escapeHtml(rest.offer_tag)}</span></p>` : ""}
             </div>
-            <div class="img-blur-wrap" style="height:220px;">
+            <div class="img-blur-wrap menu-hero-photo-3d">
               ${
                 rest.image_url
                   ? `<img src="${escapeHtml(rest.image_url)}" alt="${escapeHtml(rest.name)}" loading="lazy" data-blur-img />`
@@ -1218,7 +1219,7 @@ export async function renderCheckoutPage(root, navigate) {
       }
 
       <div class="tracking-layout">
-        <form id="checkoutForm" class="card" style="display:grid;gap:1.25rem;">
+        <form id="checkoutForm" class="card tb-glass-card" style="display:grid;gap:1.25rem;">
           <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.5rem;">
               <h3 style="margin:0;">1. Deliver to</h3>
@@ -1255,9 +1256,15 @@ export async function renderCheckoutPage(root, navigate) {
 
           <div>
             <h3 style="margin:0 0 0.5rem;">2. Delivery Time &amp; Preferences</h3>
+            <div class="tb-scheduler-chips" role="group" aria-label="Quick delivery time slots">
+              <button type="button" class="pill active" data-sched-pick="now">Deliver Now (~${quote?.eta_minutes || 28}m)</button>
+              <button type="button" class="pill" data-sched-pick="In 45 mins">In 45 mins</button>
+              <button type="button" class="pill" data-sched-pick="In 60 mins">In 60 mins</button>
+              <button type="button" class="pill" data-sched-pick="Tonight 8:30 PM">Tonight 8:30 PM</button>
+            </div>
             <div class="grid-2" style="gap:0.75rem;margin-bottom:0.75rem;">
               <div>
-                <label class="field-label" for="coSchedule">Delivery Time</label>
+                <label class="field-label" for="coSchedule">Selected Slot</label>
                 <select id="coSchedule" class="select">
                   <option value="now">Deliver Now (~${quote?.eta_minutes || 28} mins)</option>
                   <option value="In 45 mins">Schedule: In 45 mins</option>
@@ -1292,9 +1299,23 @@ export async function renderCheckoutPage(root, navigate) {
                 </button>`
               : `<div>
                   <h3 style="margin:0 0 0.5rem;">3. Simulated Payment</h3>
-                  <p class="mono text-muted" style="font-size:0.78rem;margin:0 0 0.5rem;">
+                  <p class="mono text-muted" style="font-size:0.78rem;margin:0 0 0.65rem;">
                     Demo project, no real orders · Do not enter real card or UPI details.
                   </p>
+                  <div class="tb-pay-grid" role="group" aria-label="Choose simulated payment mode">
+                    <button type="button" class="tb-pay-card is-selected" data-pay-pick="upi_sim">
+                      <strong style="display:block;font-size:0.9rem;">UPI Instant</strong>
+                      <span class="text-muted" style="font-size:0.74rem;">Simulated GPay / PhonePe</span>
+                    </button>
+                    <button type="button" class="tb-pay-card" data-pay-pick="card_sim">
+                      <strong style="display:block;font-size:0.9rem;">Card (Demo)</strong>
+                      <span class="text-muted" style="font-size:0.74rem;">Simulated Visa / RuPay</span>
+                    </button>
+                    <button type="button" class="tb-pay-card" data-pay-pick="cod_sim">
+                      <strong style="display:block;font-size:0.9rem;">Cash on Drop</strong>
+                      <span class="text-muted" style="font-size:0.74rem;">Pay rider at doorstep</span>
+                    </button>
+                  </div>
                   <select id="paymentMethod" class="select" aria-label="Payment method">
                     <option value="upi_sim">UPI (Simulated Instant Pay)</option>
                     <option value="card_sim">Card (Simulated)</option>
@@ -1309,7 +1330,7 @@ export async function renderCheckoutPage(root, navigate) {
           ${user.role !== "customer" ? `<p class="text-muted" style="font-size:0.82rem;margin:0;">Logged in as '${escapeHtml(user.role)}'. Sign in as a customer to place orders.</p>` : ""}
         </form>
 
-        <div class="card">
+        <div class="card tb-glass-card tb-checkout-sticky-summary">
           <p class="eyebrow">FROM ${escapeHtml(cart.restaurant_name)}</p>
           ${cart.items
             .map((item) => {
@@ -1317,7 +1338,12 @@ export async function renderCheckoutPage(root, navigate) {
               const customParts = [item.size_label, ...(Array.isArray(item.addons) ? item.addons : [])].filter(Boolean);
               return `
               <div class="cart-item-row">
-                <div>
+                ${
+                  item.image_url
+                    ? `<img src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)}" class="tb-photo-graded" style="width:46px;height:46px;object-fit:cover;border-radius:10px;flex-shrink:0;" />`
+                    : ""
+                }
+                <div style="flex:1;min-width:0;">
                   <strong><span class="${item.is_veg !== false ? "veg-dot" : "nonveg-dot"}"></span>${escapeHtml(item.name)}</strong>
                   ${customParts.length ? `<div class="text-muted" style="font-size:0.78rem;">${escapeHtml(customParts.join(" · "))}</div>` : ""}
                   <div class="mono text-muted" style="font-size:0.82rem;">${item.qty} × ${formatINR(item.price)}</div>
@@ -1398,6 +1424,32 @@ export async function renderCheckoutPage(root, navigate) {
   });
   document.getElementById("coLeaveDoor")?.addEventListener("change", (e) => {
     updateCartMeta({ leave_at_door: Boolean(e.target.checked) });
+  });
+
+  const coSchedSel = document.getElementById("coSchedule");
+  const schedPills = root.querySelectorAll("[data-sched-pick]");
+  schedPills.forEach((btn) =>
+    btn.addEventListener("click", () => {
+      const val = btn.getAttribute("data-sched-pick") || "now";
+      if (coSchedSel) coSchedSel.value = val;
+      schedPills.forEach((p) => p.classList.toggle("active", p === btn));
+    })
+  );
+  coSchedSel?.addEventListener("change", () => {
+    schedPills.forEach((p) => p.classList.toggle("active", p.getAttribute("data-sched-pick") === coSchedSel.value));
+  });
+
+  const paySel = document.getElementById("paymentMethod");
+  const payCards = root.querySelectorAll("[data-pay-pick]");
+  payCards.forEach((btn) =>
+    btn.addEventListener("click", () => {
+      const val = btn.getAttribute("data-pay-pick") || "upi_sim";
+      if (paySel) paySel.value = val;
+      payCards.forEach((c) => c.classList.toggle("is-selected", c === btn));
+    })
+  );
+  paySel?.addEventListener("change", () => {
+    payCards.forEach((c) => c.classList.toggle("is-selected", c.getAttribute("data-pay-pick") === paySel.value));
   });
 
   root.querySelectorAll("[data-co-dec]").forEach((b) =>
@@ -1533,9 +1585,19 @@ export async function renderOrdersHistoryPage(root, navigate) {
 
   root.innerHTML = `
     <div class="container page-wrap">
-      <p class="eyebrow">ORDER HISTORY</p>
-      <h1 class="tb-mixed-headline" style="margin-bottom:1.5rem;">YOUR <span class="italic-serif">orders.</span></h1>
-      <div id="ordersList" class="grid-2"><p class="text-muted">Loading orders…</p></div>
+      <div class="section-header" style="margin-bottom:1rem;">
+        <div>
+          <p class="eyebrow">ORDER HISTORY</p>
+          <h1 class="tb-mixed-headline" style="margin-bottom:0;">YOUR <span class="italic-serif">orders.</span></h1>
+        </div>
+        <div id="ordersFilterPills" style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+          <button type="button" class="pill active" data-ord-filter="all">All</button>
+          <button type="button" class="pill" data-ord-filter="active">Active</button>
+          <button type="button" class="pill" data-ord-filter="delivered">Delivered</button>
+          <button type="button" class="pill" data-ord-filter="cancelled">Cancelled</button>
+        </div>
+      </div>
+      <div id="ordersList" class="grid-2">${renderSkeletonCards(4, "grid-2")}</div>
     </div>
   `;
 
@@ -1545,68 +1607,95 @@ export async function renderOrdersHistoryPage(root, navigate) {
     const container = document.getElementById("ordersList");
     if (!orders.length) {
       container.innerHTML = `
-        <div class="card state-box">
-          <p class="text-muted">No orders yet.</p>
+        <div class="card tb-glass-card state-box" style="grid-column:1 / -1;">
+          <p class="eyebrow">No Orders Yet</p>
+          <p class="text-muted">Place your first Bengaluru order to see live tracking and reorder shortcuts here.</p>
           <a href="/restaurants" data-link class="btn btn-primary btn-sm">Order Something Good</a>
         </div>`;
       return;
     }
 
-    container.innerHTML = orders
-      .map((o, idx) => {
-        const badgeCls =
-          o.status === "Delivered" ? "delivered" : o.status === "Cancelled" ? "cancelled" : "active";
-        return `
-          <article class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.6rem;">
-              <span class="mono" style="font-weight:700;">${escapeHtml(o.order_code)}</span>
-              <span class="status-badge ${badgeCls}">${escapeHtml(o.status)}</span>
-            </div>
-            <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.6rem;">
-              ${getStatusIconSVG(o.status, badgeCls === "active")}
-              <div>
-                <strong>${escapeHtml(o.restaurant_name || "Bengaluru Kitchen")}</strong>
-                <div class="mono text-muted" style="font-size:0.84rem;">${o.items.length} item(s) · ${formatINR(o.total)}</div>
+    const renderFilteredOrders = (filterMode = "all") => {
+      const list = orders.filter((o) => {
+        if (filterMode === "active") return !["Delivered", "Cancelled"].includes(o.status);
+        if (filterMode === "delivered") return o.status === "Delivered";
+        if (filterMode === "cancelled") return o.status === "Cancelled";
+        return true;
+      });
+      if (!list.length) {
+        container.innerHTML = `
+          <div class="card tb-glass-card state-box" style="grid-column:1 / -1;">
+            <p class="eyebrow">No ${escapeHtml(filterMode)} orders</p>
+            <p class="text-muted" style="margin:0;">Switch tabs above to view your other orders.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = list
+        .map((o) => {
+          const origIdx = orders.indexOf(o);
+          const badgeCls =
+            o.status === "Delivered" ? "delivered" : o.status === "Cancelled" ? "cancelled" : "active";
+          return `
+            <article class="card tb-glass-card order-card tilt-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem;">
+                <span class="mono" style="font-weight:700;">${escapeHtml(o.order_code)}</span>
+                <span class="status-badge ${badgeCls}">${escapeHtml(o.status)}</span>
               </div>
-            </div>
-            ${
-              o.coupon_code
-                ? `<p class="mono" style="font-size:0.78rem;color:var(--success-text);margin:0 0 0.35rem;">
-                     Coupon ${escapeHtml(o.coupon_code)} · Saved ${formatINR(o.savings || o.discount || 0)}
-                   </p>`
-                : ""
-            }
-            <p class="text-muted" style="font-size:0.82rem;margin:0 0 0.75rem;">
-              Delivered to: ${escapeHtml(o.delivery_address?.text || "")}
-            </p>
-            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-              <a href="/track/${escapeHtml(o.id)}" data-link class="btn btn-primary btn-sm">Open Live Tracking →</a>
+              <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.65rem;">
+                ${getStatusIconSVG(o.status, badgeCls === "active")}
+                <div>
+                  <strong style="font-size:1.05rem;">${escapeHtml(o.restaurant_name || "Bengaluru Kitchen")}</strong>
+                  <div class="mono text-muted" style="font-size:0.84rem;">${o.items.length} item(s) · ${formatINR(o.total)}</div>
+                </div>
+              </div>
               ${
-                user.role === "customer"
-                  ? `<button type="button" class="btn btn-outline btn-sm" data-reorder-idx="${idx}">Reorder</button>`
+                o.coupon_code
+                  ? `<p class="mono" style="font-size:0.78rem;color:var(--success-text);margin:0 0 0.35rem;">
+                       Coupon ${escapeHtml(o.coupon_code)} · Saved ${formatINR(o.savings || o.discount || 0)}
+                     </p>`
                   : ""
               }
-            </div>
-          </article>`;
-      })
-      .join("");
+              <p class="text-muted" style="font-size:0.82rem;margin:0 0 0.85rem;">
+                Delivered to: ${escapeHtml(o.delivery_address?.text || "")}
+              </p>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <a href="/track/${escapeHtml(o.id)}" data-link class="btn btn-primary btn-sm">Open Live Tracking →</a>
+                ${
+                  user.role === "customer"
+                    ? `<button type="button" class="btn btn-outline btn-sm" data-reorder-idx="${origIdx}">Reorder</button>`
+                    : ""
+                }
+              </div>
+            </article>`;
+        })
+        .join("");
 
-    container.querySelectorAll("[data-reorder-idx]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const o = orders[Number(btn.getAttribute("data-reorder-idx"))];
-        if (!o || !o.items?.length) return;
-        const restStub = { id: o.restaurant_id, name: o.restaurant_name, slug: "" };
-        clearCart();
-        o.items.forEach((it) => {
-          addToCart(
-            restStub,
-            { id: it.menu_item_id, name: it.name, price: it.price, image_url: it.image_url || "", is_veg: it.is_veg !== false },
-            it.notes || "",
-            { size_label: it.size_label || "", addons: (it.addons || []).map((a) => a.name), unit_price: it.price }
-          );
+      container.querySelectorAll("[data-reorder-idx]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const o = orders[Number(btn.getAttribute("data-reorder-idx"))];
+          if (!o || !o.items?.length) return;
+          const restStub = { id: o.restaurant_id, name: o.restaurant_name, slug: "" };
+          clearCart();
+          o.items.forEach((it) => {
+            addToCart(
+              restStub,
+              { id: it.menu_item_id, name: it.name, price: it.price, image_url: it.image_url || "", is_veg: it.is_veg !== false },
+              it.notes || "",
+              { size_label: it.size_label || "", addons: (it.addons || []).map((a) => a.name), unit_price: it.price }
+            );
+          });
+          showToast("Order items added to basket!", "success");
+          openCartDrawer();
         });
-        showToast("Order items added to basket!", "success");
-        openCartDrawer();
+      });
+    };
+
+    renderFilteredOrders("all");
+    document.getElementById("ordersFilterPills")?.querySelectorAll("[data-ord-filter]").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        document.querySelectorAll("#ordersFilterPills [data-ord-filter]").forEach((p) => p.classList.toggle("active", p === pill));
+        renderFilteredOrders(pill.getAttribute("data-ord-filter") || "all");
       });
     });
   } catch (err) {
@@ -1621,21 +1710,54 @@ export async function renderProfilePage(root, navigate) {
     return;
   }
 
+  const initials = String(user.name || "TB")
+    .trim()
+    .split(/\s+/)
+    .map((p) => p[0] || "")
+    .join("")
+    .slice(0, 2)
+    .toUpperCase() || "TB";
+
   root.innerHTML = `
     <div class="container page-wrap">
-      <p class="eyebrow">MY PROFILE &amp; ADDRESS BOOK</p>
-      <div class="section-header" style="margin-bottom:1.25rem;">
-        <div>
-          <h1 class="tb-mixed-headline" style="margin-bottom:0.25rem;">${escapeHtml(user.name)}</h1>
-          <p class="mono text-muted" style="margin:0;font-size:0.86rem;">${escapeHtml(user.email)} · ${escapeHtml(user.role)}</p>
+      <div class="tb-profile-hero">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+            <div class="tb-avatar-orb" aria-hidden="true">${escapeHtml(initials)}</div>
+            <div>
+              <p class="eyebrow" style="margin:0 0 4px;">ACCOUNT HUB · ${escapeHtml(user.role.toUpperCase())}</p>
+              <h1 class="tb-mixed-headline" style="font-size:clamp(1.8rem,4vw,2.75rem);margin:0 0 4px;">${escapeHtml(user.name)}</h1>
+              <p class="mono text-muted" style="margin:0;font-size:0.86rem;">${escapeHtml(user.email)}</p>
+            </div>
+          </div>
+          <div style="display:flex;gap:0.55rem;flex-wrap:wrap;">
+            <a href="/orders" data-link class="btn btn-outline btn-sm">My Orders</a>
+            <a href="/restaurants" data-link class="btn btn-outline btn-sm">Kitchens</a>
+            <button id="profAddAddrBtn" class="btn btn-primary btn-sm" type="button">+ Add Address</button>
+          </div>
         </div>
-        <button id="profAddAddrBtn" class="btn btn-primary btn-sm" type="button">+ Add Address</button>
+        <div id="profileKpiGrid" class="tb-kpi-grid">
+          <div class="tb-kpi-tile"><span class="eyebrow">ORDERS</span><div class="tb-kpi-val" id="profOrderCount">—</div></div>
+          <div class="tb-kpi-tile"><span class="eyebrow">COUPON SAVINGS</span><div class="tb-kpi-val" id="profSavingsTotal">—</div></div>
+          <div class="tb-kpi-tile"><span class="eyebrow">SAVED ADDRESSES</span><div class="tb-kpi-val" id="profAddrCount">—</div></div>
+        </div>
       </div>
 
       <h2 class="section-title" style="font-size:1.95rem;margin-bottom:1rem;">Saved <span class="italic-accent">addresses</span></h2>
-      <div id="profileAddrGrid" class="grid-2"><p class="text-muted">Loading addresses…</p></div>
+      <div id="profileAddrGrid" class="grid-2">${renderSkeletonCards(2, "grid-2")}</div>
     </div>
   `;
+
+  apiFetch("/api/orders")
+    .then((ordRes) => {
+      const orders = ordRes.orders || [];
+      const countEl = document.getElementById("profOrderCount");
+      const savEl = document.getElementById("profSavingsTotal");
+      const savedSum = orders.reduce((acc, o) => acc + Number(o.savings || o.discount || 0), 0);
+      if (countEl) countEl.textContent = String(orders.length);
+      if (savEl) savEl.textContent = formatINR(savedSum);
+    })
+    .catch(() => {});
 
   const loadAddresses = async () => {
     const grid = document.getElementById("profileAddrGrid");
@@ -1643,12 +1765,14 @@ export async function renderProfilePage(root, navigate) {
     try {
       const res = await apiFetch("/api/addresses");
       const list = res.addresses || [];
+      const addrCntEl = document.getElementById("profAddrCount");
+      if (addrCntEl) addrCntEl.textContent = `${list.length} / 10`;
       const addBtn = document.getElementById("profAddAddrBtn");
       if (addBtn) addBtn.disabled = list.length >= 10;
 
       if (!list.length) {
         grid.innerHTML = `
-          <div class="card state-box" style="grid-column:1 / -1;">
+          <div class="card tb-glass-card state-box" style="grid-column:1 / -1;">
             <p class="eyebrow">Empty Address Book</p>
             <p class="text-muted" style="margin:0 0 1rem;">Save your home or office in Bengaluru for instant checkout.</p>
             <button id="emptyAddAddrBtn" class="btn btn-primary btn-sm" type="button">Add address</button>
@@ -1662,7 +1786,7 @@ export async function renderProfilePage(root, navigate) {
       grid.innerHTML = list
         .map(
           (a) => `
-        <article class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+        <article class="card tb-glass-card tilt-card" style="display:flex;flex-direction:column;justify-content:space-between;">
           <div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.4rem;">
               <strong style="font-size:1.1rem;">${escapeHtml(a.label)}</strong>
